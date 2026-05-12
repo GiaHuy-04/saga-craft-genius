@@ -470,3 +470,246 @@ export const trustScore = {
     "Map coord": 0.62,
   },
 };
+
+/* ─────────── Models, Flows, Token usage (mock) ─────────── */
+
+export type AIModel = {
+  id: string;
+  label: string;
+  provider: "Google" | "OpenAI";
+  speed: "rất nhanh" | "nhanh" | "trung bình" | "chậm";
+  quality: 1 | 2 | 3 | 4 | 5;
+  pricePer1kIn: number; // USD
+  pricePer1kOut: number;
+  contextK: number;
+  good: string;
+  recommended?: boolean;
+};
+
+export const aiModels: AIModel[] = [
+  {
+    id: "google/gemini-3-flash-preview",
+    label: "Gemini 3 Flash",
+    provider: "Google",
+    speed: "rất nhanh",
+    quality: 4,
+    pricePer1kIn: 0.0003,
+    pricePer1kOut: 0.0025,
+    contextK: 1000,
+    good: "Mặc định cho enrichment full-chapter, cân bằng chi phí/chất lượng.",
+    recommended: true,
+  },
+  {
+    id: "google/gemini-2.5-pro",
+    label: "Gemini 2.5 Pro",
+    provider: "Google",
+    speed: "trung bình",
+    quality: 5,
+    pricePer1kIn: 0.00125,
+    pricePer1kOut: 0.01,
+    contextK: 2000,
+    good: "Verifier Pass-2 cho item rủi ro cao, suy luận sâu, ngữ cảnh lớn.",
+  },
+  {
+    id: "google/gemini-2.5-flash-lite",
+    label: "Gemini 2.5 Flash-Lite",
+    provider: "Google",
+    speed: "rất nhanh",
+    quality: 2,
+    pricePer1kIn: 0.0001,
+    pricePer1kOut: 0.0004,
+    contextK: 1000,
+    good: "Preflight, classify, dedup — khối lượng lớn giá rẻ.",
+  },
+  {
+    id: "openai/gpt-5",
+    label: "GPT-5",
+    provider: "OpenAI",
+    speed: "chậm",
+    quality: 5,
+    pricePer1kIn: 0.005,
+    pricePer1kOut: 0.015,
+    contextK: 400,
+    good: "Verifier khi item ảnh hưởng canonical lớn (canonical_create).",
+  },
+  {
+    id: "openai/gpt-5-mini",
+    label: "GPT-5 Mini",
+    provider: "OpenAI",
+    speed: "nhanh",
+    quality: 3,
+    pricePer1kIn: 0.001,
+    pricePer1kOut: 0.004,
+    contextK: 400,
+    good: "Fallback khi Gemini lỗi/timeout.",
+  },
+];
+
+export type FlowStepKind =
+  | "select_chapters"
+  | "preflight"
+  | "extract"
+  | "verify"
+  | "resolve"
+  | "merge"
+  | "policy"
+  | "image_job"
+  | "notify";
+
+export type FlowStep = {
+  kind: FlowStepKind;
+  label: string;
+  model?: string;
+  note?: string;
+};
+
+export type AIFlow = {
+  id: string;
+  name: string;
+  scope: string; // mô tả phạm vi
+  status: "đang chạy" | "tạm dừng" | "hoàn tất" | "chờ duyệt" | "thất bại" | "nháp";
+  approval: "đã duyệt" | "chờ duyệt" | "bị từ chối";
+  createdBy: string;
+  createdAt: string;
+  progress: number; // 0..1
+  chaptersTotal: number;
+  chaptersDone: number;
+  steps: FlowStep[];
+  budgetUsd: number;
+  spentUsd: number;
+};
+
+export const aiFlows: AIFlow[] = [
+  {
+    id: "flow_201",
+    name: "Enrichment chương mới (60 → 70)",
+    scope: "pham-nhan-tu-tien · ch 60-70 · template full_enrichment",
+    status: "đang chạy",
+    approval: "đã duyệt",
+    createdBy: "admin@moonlight",
+    createdAt: "2026-05-12 09:14",
+    progress: 0.6,
+    chaptersTotal: 11,
+    chaptersDone: 7,
+    steps: [
+      { kind: "select_chapters", label: "Chọn 11 chương" },
+      { kind: "preflight", label: "Preflight DB (alias, keyword)" },
+      { kind: "extract", label: "Trích xuất AI", model: "google/gemini-3-flash-preview" },
+      { kind: "verify", label: "Verifier Pass-2", model: "google/gemini-2.5-pro" },
+      { kind: "resolve", label: "Resolver canonical" },
+      { kind: "merge", label: "Merge add-only" },
+      { kind: "policy", label: "Policy gate → review queue" },
+    ],
+    budgetUsd: 2.5,
+    spentUsd: 1.42,
+  },
+  {
+    id: "flow_202",
+    name: "Sinh ảnh nhân vật (Hàn Lập, Nam Cung Uyển)",
+    scope: "2 nhân vật · canonical portrait + scene ch95",
+    status: "chờ duyệt",
+    approval: "chờ duyệt",
+    createdBy: "editor@moonlight",
+    createdAt: "2026-05-12 09:30",
+    progress: 0,
+    chaptersTotal: 0,
+    chaptersDone: 0,
+    steps: [
+      { kind: "image_job", label: "Canonical portrait Hàn Lập", model: "google/gemini-3-flash-image-preview" },
+      { kind: "image_job", label: "Canonical portrait Nam Cung Uyển", model: "google/gemini-3-flash-image-preview" },
+      { kind: "image_job", label: "Scene ch95 — Hàn lão ma xuất thủ", model: "google/gemini-3-pro-image-preview" },
+      { kind: "notify", label: "Báo editor khi xong" },
+    ],
+    budgetUsd: 0.8,
+    spentUsd: 0,
+  },
+  {
+    id: "flow_203",
+    name: "Chuẩn hoá địa danh + toạ độ AI suy luận",
+    scope: "all locations chưa có coord · template location_enrichment",
+    status: "tạm dừng",
+    approval: "đã duyệt",
+    createdBy: "admin@moonlight",
+    createdAt: "2026-05-11 22:08",
+    progress: 0.35,
+    chaptersTotal: 24,
+    chaptersDone: 8,
+    steps: [
+      { kind: "select_chapters", label: "Quét locations chưa coord" },
+      { kind: "extract", label: "Suy luận toạ độ", model: "google/gemini-2.5-pro" },
+      { kind: "verify", label: "Verifier (high risk)", model: "openai/gpt-5" },
+      { kind: "policy", label: "Map coord → needs_human" },
+    ],
+    budgetUsd: 1.2,
+    spentUsd: 0.41,
+  },
+  {
+    id: "flow_204",
+    name: "Recap arc 1 (ch 1-59) — RAG",
+    scope: "Q&A spoiler-safe build summary",
+    status: "hoàn tất",
+    approval: "đã duyệt",
+    createdBy: "admin@moonlight",
+    createdAt: "2026-05-10 14:22",
+    progress: 1,
+    chaptersTotal: 59,
+    chaptersDone: 59,
+    steps: [
+      { kind: "extract", label: "Tóm tắt mỗi chương", model: "google/gemini-3-flash-preview" },
+      { kind: "merge", label: "Hợp nhất arc summary" },
+    ],
+    budgetUsd: 0.9,
+    spentUsd: 0.74,
+  },
+  {
+    id: "flow_205",
+    name: "Re-verify romance signals (rủi ro cao)",
+    scope: "all romance_signal verdict=partial",
+    status: "thất bại",
+    approval: "đã duyệt",
+    createdBy: "editor@moonlight",
+    createdAt: "2026-05-12 02:11",
+    progress: 0.2,
+    chaptersTotal: 12,
+    chaptersDone: 2,
+    steps: [
+      { kind: "verify", label: "Verifier nghiêm ngặt", model: "openai/gpt-5" },
+      { kind: "policy", label: "Auto needs_human" },
+    ],
+    budgetUsd: 0.5,
+    spentUsd: 0.12,
+  },
+];
+
+export const tokenDaily = [
+  { day: "T2", inK: 142, outK: 28, costUsd: 0.31 },
+  { day: "T3", inK: 218, outK: 41, costUsd: 0.48 },
+  { day: "T4", inK: 98, outK: 19, costUsd: 0.22 },
+  { day: "T5", inK: 256, outK: 52, costUsd: 0.61 },
+  { day: "T6", inK: 198, outK: 38, costUsd: 0.46 },
+  { day: "T7", inK: 162, outK: 32, costUsd: 0.38 },
+  { day: "CN", inK: 124, outK: 24, costUsd: 0.28 },
+];
+
+export const tokenByModel = [
+  { model: "Gemini 3 Flash", inK: 820, outK: 152, costUsd: 1.62, share: 0.62 },
+  { model: "Gemini 2.5 Pro", inK: 240, outK: 48, costUsd: 0.78, share: 0.18 },
+  { model: "GPT-5", inK: 92, outK: 26, costUsd: 0.85, share: 0.12 },
+  { model: "Gemini Flash-Lite", inK: 184, outK: 24, costUsd: 0.10, share: 0.05 },
+  { model: "GPT-5 Mini", inK: 32, outK: 8, costUsd: 0.06, share: 0.03 },
+];
+
+export const tokenByTemplate = [
+  { template: "full_enrichment", calls: 67, costUsd: 1.84 },
+  { template: "cultivation_enrichment", calls: 22, costUsd: 0.41 },
+  { template: "relationship_enrichment", calls: 18, costUsd: 0.32 },
+  { template: "location_enrichment", calls: 12, costUsd: 0.41 },
+  { template: "character_enrichment", calls: 31, costUsd: 0.43 },
+];
+
+export const budget = {
+  monthlyUsd: 50,
+  spentUsd: 12.74,
+  forecastUsd: 28.5,
+  remainingUsd: 37.26,
+};
