@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, FileUp, Library, Plus, ScrollText, Users } from "lucide-react";
+import { BookOpen, FileUp, Languages, Library, Plus, ScrollText, Users } from "lucide-react";
 import { useAdminStories } from "@/stores/adminStore";
 
 export const Route = createFileRoute("/admin/")({
