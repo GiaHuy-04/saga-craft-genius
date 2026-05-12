@@ -13,12 +13,14 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
+import { Route as AdminUploadRouteImport } from './routes/admin.upload'
 import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
 import { Route as AdminStoriesIndexRouteImport } from './routes/admin.stories.index'
 import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
 import { Route as StorySlugGraphRouteImport } from './routes/story.$slug.graph'
 import { Route as StorySlugAiRouteImport } from './routes/story.$slug.ai'
 import { Route as AdminStoriesNewRouteImport } from './routes/admin.stories.new'
+import { Route as AdminStoriesSlugRouteImport } from './routes/admin.stories.$slug'
 import { Route as StorySlugSectsIndexRouteImport } from './routes/story.$slug.sects.index'
 import { Route as StorySlugCharactersIndexRouteImport } from './routes/story.$slug.characters.index'
 import { Route as StorySlugSectsIdRouteImport } from './routes/story.$slug.sects.$id'
@@ -44,6 +46,11 @@ const StorySlugRoute = StorySlugRouteImport.update({
   id: '/story/$slug',
   path: '/story/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminUploadRoute = AdminUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => AdminRoute,
 } as any)
 const StorySlugIndexRoute = StorySlugIndexRouteImport.update({
   id: '/',
@@ -73,6 +80,11 @@ const StorySlugAiRoute = StorySlugAiRouteImport.update({
 const AdminStoriesNewRoute = AdminStoriesNewRouteImport.update({
   id: '/stories/new',
   path: '/stories/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminStoriesSlugRoute = AdminStoriesSlugRouteImport.update({
+  id: '/stories/$slug',
+  path: '/stories/$slug',
   getParentRoute: () => AdminRoute,
 } as any)
 const StorySlugSectsIndexRoute = StorySlugSectsIndexRouteImport.update({
@@ -105,8 +117,10 @@ const StorySlugCharactersIdRoute = StorySlugCharactersIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
+  '/admin/stories/$slug': typeof AdminStoriesSlugRoute
   '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
@@ -121,7 +135,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/upload': typeof AdminUploadRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/stories/$slug': typeof AdminStoriesSlugRoute
   '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
@@ -138,8 +154,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
+  '/admin/stories/$slug': typeof AdminStoriesSlugRoute
   '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
@@ -157,8 +175,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin/upload'
     | '/story/$slug'
     | '/admin/'
+    | '/admin/stories/$slug'
     | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
@@ -173,7 +193,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/upload'
     | '/admin'
+    | '/admin/stories/$slug'
     | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
@@ -189,8 +211,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin/upload'
     | '/story/$slug'
     | '/admin/'
+    | '/admin/stories/$slug'
     | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
@@ -240,6 +264,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StorySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/upload': {
+      id: '/admin/upload'
+      path: '/upload'
+      fullPath: '/admin/upload'
+      preLoaderRoute: typeof AdminUploadRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/story/$slug/': {
       id: '/story/$slug/'
       path: '/'
@@ -282,6 +313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStoriesNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/stories/$slug': {
+      id: '/admin/stories/$slug'
+      path: '/stories/$slug'
+      fullPath: '/admin/stories/$slug'
+      preLoaderRoute: typeof AdminStoriesSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/story/$slug/sects/': {
       id: '/story/$slug/sects/'
       path: '/sects'
@@ -321,13 +359,17 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminUploadRoute: typeof AdminUploadRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminStoriesSlugRoute: typeof AdminStoriesSlugRoute
   AdminStoriesNewRoute: typeof AdminStoriesNewRoute
   AdminStoriesIndexRoute: typeof AdminStoriesIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminUploadRoute: AdminUploadRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminStoriesSlugRoute: AdminStoriesSlugRoute,
   AdminStoriesNewRoute: AdminStoriesNewRoute,
   AdminStoriesIndexRoute: AdminStoriesIndexRoute,
 }
@@ -370,13 +412,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
