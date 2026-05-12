@@ -20,6 +20,7 @@ import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
 import { Route as StorySlugGraphRouteImport } from './routes/story.$slug.graph'
 import { Route as StorySlugAiRouteImport } from './routes/story.$slug.ai'
 import { Route as AdminStoriesNewRouteImport } from './routes/admin.stories.new'
+import { Route as AdminStoriesSlugRouteImport } from './routes/admin.stories.$slug'
 import { Route as StorySlugSectsIndexRouteImport } from './routes/story.$slug.sects.index'
 import { Route as StorySlugCharactersIndexRouteImport } from './routes/story.$slug.characters.index'
 import { Route as StorySlugSectsIdRouteImport } from './routes/story.$slug.sects.$id'
@@ -81,6 +82,11 @@ const AdminStoriesNewRoute = AdminStoriesNewRouteImport.update({
   path: '/stories/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminStoriesSlugRoute = AdminStoriesSlugRouteImport.update({
+  id: '/stories/$slug',
+  path: '/stories/$slug',
+  getParentRoute: () => AdminRoute,
+} as any)
 const StorySlugSectsIndexRoute = StorySlugSectsIndexRouteImport.update({
   id: '/sects/',
   path: '/sects/',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
+  '/admin/stories/$slug': typeof AdminStoriesSlugRoute
   '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/upload': typeof AdminUploadRoute
   '/admin': typeof AdminIndexRoute
+  '/admin/stories/$slug': typeof AdminStoriesSlugRoute
   '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
+  '/admin/stories/$slug': typeof AdminStoriesSlugRoute
   '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/admin/upload'
     | '/story/$slug'
     | '/admin/'
+    | '/admin/stories/$slug'
     | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin/upload'
     | '/admin'
+    | '/admin/stories/$slug'
     | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/admin/upload'
     | '/story/$slug'
     | '/admin/'
+    | '/admin/stories/$slug'
     | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
@@ -301,6 +313,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminStoriesNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/stories/$slug': {
+      id: '/admin/stories/$slug'
+      path: '/stories/$slug'
+      fullPath: '/admin/stories/$slug'
+      preLoaderRoute: typeof AdminStoriesSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/story/$slug/sects/': {
       id: '/story/$slug/sects/'
       path: '/sects'
@@ -342,6 +361,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteChildren {
   AdminUploadRoute: typeof AdminUploadRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  AdminStoriesSlugRoute: typeof AdminStoriesSlugRoute
   AdminStoriesNewRoute: typeof AdminStoriesNewRoute
   AdminStoriesIndexRoute: typeof AdminStoriesIndexRoute
 }
@@ -349,6 +369,7 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminUploadRoute: AdminUploadRoute,
   AdminIndexRoute: AdminIndexRoute,
+  AdminStoriesSlugRoute: AdminStoriesSlugRoute,
   AdminStoriesNewRoute: AdminStoriesNewRoute,
   AdminStoriesIndexRoute: AdminStoriesIndexRoute,
 }
