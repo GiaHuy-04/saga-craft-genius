@@ -51,11 +51,6 @@ const StorySlugAiRoute = StorySlugAiRouteImport.update({
   path: '/ai',
   getParentRoute: () => StorySlugRoute,
 } as any)
-const StorySlugAiRoute = StorySlugAiRouteImport.update({
-  id: '/ai',
-  path: '/ai',
-  getParentRoute: () => StorySlugRoute,
-} as any)
 const StorySlugSectsIndexRoute = StorySlugSectsIndexRouteImport.update({
   id: '/sects/',
   path: '/sects/',
