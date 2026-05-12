@@ -1,26 +1,26 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { WorldMapView } from "@/components/WorldMapView";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Pathfinder AI — Bản đồ thế giới truyện" },
+      {
+        name: "description",
+        content:
+          "Đọc truyện cùng AI: bản đồ thế giới, tuyến hành trình nhân vật, đồ thị quan hệ và nhận định AI cho mọi bộ truyện.",
+      },
+      { property: "og:title", content: "Pathfinder AI — Bản đồ thế giới truyện" },
+      {
+        property: "og:description",
+        content:
+          "Khám phá địa điểm, môn phái, hành trình nhân vật và sự kiện trong thế giới truyện với góc nhìn toàn cảnh.",
+      },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
-
 function Index() {
-  return <PlaceholderIndex />;
+  return <WorldMapView />;
 }
