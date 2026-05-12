@@ -44,7 +44,7 @@ export function WorldMapView() {
   const [selected, setSelected] = useState<string>("that-huyen-mon");
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
+    <div className="flex h-full w-full overflow-hidden bg-background text-foreground">
       <LeftSidebar />
       <main className="relative flex flex-1 flex-col overflow-hidden bg-[#080a0f]">
         {/* Tabs */}

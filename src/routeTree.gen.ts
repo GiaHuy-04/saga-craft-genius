@@ -10,33 +10,108 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as StorySlugRouteImport } from './routes/story.$slug'
+import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
+import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
+import { Route as StorySlugGraphRouteImport } from './routes/story.$slug.graph'
+import { Route as StorySlugReadChapterRouteImport } from './routes/story.$slug.read.$chapter'
+import { Route as StorySlugCharactersIdRouteImport } from './routes/story.$slug.characters.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StorySlugRoute = StorySlugRouteImport.update({
+  id: '/story/$slug',
+  path: '/story/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StorySlugIndexRoute = StorySlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StorySlugRoute,
+} as any)
+const StorySlugMapRoute = StorySlugMapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => StorySlugRoute,
+} as any)
+const StorySlugGraphRoute = StorySlugGraphRouteImport.update({
+  id: '/graph',
+  path: '/graph',
+  getParentRoute: () => StorySlugRoute,
+} as any)
+const StorySlugReadChapterRoute = StorySlugReadChapterRouteImport.update({
+  id: '/read/$chapter',
+  path: '/read/$chapter',
+  getParentRoute: () => StorySlugRoute,
+} as any)
+const StorySlugCharactersIdRoute = StorySlugCharactersIdRouteImport.update({
+  id: '/characters/$id',
+  path: '/characters/$id',
+  getParentRoute: () => StorySlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/story/$slug': typeof StorySlugRouteWithChildren
+  '/story/$slug/graph': typeof StorySlugGraphRoute
+  '/story/$slug/map': typeof StorySlugMapRoute
+  '/story/$slug/': typeof StorySlugIndexRoute
+  '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
+  '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/story/$slug/graph': typeof StorySlugGraphRoute
+  '/story/$slug/map': typeof StorySlugMapRoute
+  '/story/$slug': typeof StorySlugIndexRoute
+  '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
+  '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/story/$slug': typeof StorySlugRouteWithChildren
+  '/story/$slug/graph': typeof StorySlugGraphRoute
+  '/story/$slug/map': typeof StorySlugMapRoute
+  '/story/$slug/': typeof StorySlugIndexRoute
+  '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
+  '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/story/$slug'
+    | '/story/$slug/graph'
+    | '/story/$slug/map'
+    | '/story/$slug/'
+    | '/story/$slug/characters/$id'
+    | '/story/$slug/read/$chapter'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/story/$slug/graph'
+    | '/story/$slug/map'
+    | '/story/$slug'
+    | '/story/$slug/characters/$id'
+    | '/story/$slug/read/$chapter'
+  id:
+    | '__root__'
+    | '/'
+    | '/story/$slug'
+    | '/story/$slug/graph'
+    | '/story/$slug/map'
+    | '/story/$slug/'
+    | '/story/$slug/characters/$id'
+    | '/story/$slug/read/$chapter'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  StorySlugRoute: typeof StorySlugRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +123,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/story/$slug': {
+      id: '/story/$slug'
+      path: '/story/$slug'
+      fullPath: '/story/$slug'
+      preLoaderRoute: typeof StorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/story/$slug/': {
+      id: '/story/$slug/'
+      path: '/'
+      fullPath: '/story/$slug/'
+      preLoaderRoute: typeof StorySlugIndexRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
+    '/story/$slug/map': {
+      id: '/story/$slug/map'
+      path: '/map'
+      fullPath: '/story/$slug/map'
+      preLoaderRoute: typeof StorySlugMapRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
+    '/story/$slug/graph': {
+      id: '/story/$slug/graph'
+      path: '/graph'
+      fullPath: '/story/$slug/graph'
+      preLoaderRoute: typeof StorySlugGraphRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
+    '/story/$slug/read/$chapter': {
+      id: '/story/$slug/read/$chapter'
+      path: '/read/$chapter'
+      fullPath: '/story/$slug/read/$chapter'
+      preLoaderRoute: typeof StorySlugReadChapterRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
+    '/story/$slug/characters/$id': {
+      id: '/story/$slug/characters/$id'
+      path: '/characters/$id'
+      fullPath: '/story/$slug/characters/$id'
+      preLoaderRoute: typeof StorySlugCharactersIdRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
   }
 }
 
+interface StorySlugRouteChildren {
+  StorySlugGraphRoute: typeof StorySlugGraphRoute
+  StorySlugMapRoute: typeof StorySlugMapRoute
+  StorySlugIndexRoute: typeof StorySlugIndexRoute
+  StorySlugCharactersIdRoute: typeof StorySlugCharactersIdRoute
+  StorySlugReadChapterRoute: typeof StorySlugReadChapterRoute
+}
+
+const StorySlugRouteChildren: StorySlugRouteChildren = {
+  StorySlugGraphRoute: StorySlugGraphRoute,
+  StorySlugMapRoute: StorySlugMapRoute,
+  StorySlugIndexRoute: StorySlugIndexRoute,
+  StorySlugCharactersIdRoute: StorySlugCharactersIdRoute,
+  StorySlugReadChapterRoute: StorySlugReadChapterRoute,
+}
+
+const StorySlugRouteWithChildren = StorySlugRoute._addFileChildren(
+  StorySlugRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  StorySlugRoute: StorySlugRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
