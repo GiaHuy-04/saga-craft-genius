@@ -63,12 +63,17 @@ function AIHub() {
   return (
     <div className="flex h-full overflow-hidden">
       {/* Left rail */}
-      <aside className="w-56 shrink-0 border-r border-border bg-panel/40 px-3 py-4">
+      <aside className="w-60 shrink-0 overflow-y-auto border-r border-border bg-panel/40 px-3 py-4">
         <div className="px-2 pb-3">
-          <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
-            AI Intelligence
+          <div className="flex items-center gap-1.5">
+            <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-destructive ring-1 ring-destructive/30">
+              Admin
+            </span>
+            <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
+              AI Intelligence
+            </div>
           </div>
-          <div className="font-display text-base font-semibold">Hub</div>
+          <div className="mt-1 font-display text-base font-semibold">Hub</div>
         </div>
         <nav className="space-y-0.5">
           {TABS.map((t) => {
@@ -90,6 +95,60 @@ function AIHub() {
             );
           })}
         </nav>
+
+        {/* Admin actions */}
+        <div className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+          <div className="mb-2 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-destructive">
+            <Shield className="size-3" /> Admin actions
+          </div>
+          <div className="space-y-1.5">
+            <AdminBtn
+              icon={Zap}
+              label="Run pipeline (full)"
+              hint="Chạy 7 stage cho chương kế"
+              tone="primary"
+              onClick={() =>
+                alert(
+                  "Mock: enqueue full_enrichment cho ch." +
+                    (maxChapter + 1) +
+                    " — sẽ wire khi bật Cloud."
+                )
+              }
+            />
+            <AdminBtn
+              icon={ScanSearch}
+              label="Re-verify chương này"
+              hint="Verifier Pass-2 only"
+              onClick={() => alert("Mock: re-run verifier cho ch." + maxChapter)}
+            />
+            <AdminBtn
+              icon={CheckCircle2}
+              label="Approve all (low risk)"
+              hint="Auto-approve item changeRisk=low"
+              onClick={() => alert("Mock: approve toàn bộ pending low-risk.")}
+            />
+            <AdminBtn
+              icon={Trash2}
+              label="Reset · enrichment"
+              hint="Xoá enrichment, giữ canonical IDs"
+              tone="warn"
+              onClick={() =>
+                confirm("Reset enrichment? (giữ entities/locations/factions)") &&
+                alert("Mock: reset basic done.")
+              }
+            />
+            <AdminBtn
+              icon={AlertTriangle}
+              label="Reset · all"
+              hint="Xoá toàn bộ collection AI"
+              tone="danger"
+              onClick={() =>
+                confirm("Xoá TOÀN BỘ AI data? Source vẫn giữ.") &&
+                alert("Mock: full reset done.")
+              }
+            />
+          </div>
+        </div>
 
         <div className="mt-4 rounded-lg border border-border bg-background/50 p-3">
           <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
@@ -880,4 +939,39 @@ function dispositionMeta(k: string) {
     needs_human: { Icon: Shield, bg: "border-destructive/30 bg-destructive/10 text-destructive", desc: "High-impact · ambiguous" },
   };
   return map[k] ?? map.raw_only;
+}
+
+function AdminBtn({
+  icon: Icon,
+  label,
+  hint,
+  onClick,
+  tone = "default",
+}: {
+  icon: typeof Zap;
+  label: string;
+  hint: string;
+  onClick: () => void;
+  tone?: "default" | "primary" | "warn" | "danger";
+}) {
+  const toneCls =
+    tone === "primary"
+      ? "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
+      : tone === "warn"
+        ? "border-accent/30 bg-accent/10 text-accent hover:bg-accent/20"
+        : tone === "danger"
+          ? "border-destructive/40 bg-destructive/15 text-destructive hover:bg-destructive/25"
+          : "border-border bg-background/40 text-foreground hover:bg-white/5";
+  return (
+    <button
+      onClick={onClick}
+      className={`flex w-full items-start gap-2 rounded-md border px-2 py-1.5 text-left text-[11px] transition ${toneCls}`}
+    >
+      <Icon className="mt-0.5 size-3.5 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold leading-tight">{label}</div>
+        <div className="mt-0.5 text-[9.5px] opacity-70 leading-tight">{hint}</div>
+      </div>
+    </button>
+  );
 }
