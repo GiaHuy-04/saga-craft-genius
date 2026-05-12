@@ -18,7 +18,22 @@ export type Character = {
   importance: number; // 0-10
   ai: { survival: number; arc: string; threat: number; insight: string };
   timeline: { age?: string; ch: number; title: string; note: string }[];
+  // ─── optional rich profile ───
+  spiritualRoot?: string;       // Linh căn
+  destinedArtifact?: string;    // Bản mệnh pháp bảo
+  mainTechnique?: string;       // Công pháp chính
+  finalRealm?: string;          // Cảnh giới cuối
+  gender?: "Nam" | "Nữ" | "Khác";
+  birthplace?: string;          // Xuất thân
+  age?: string;                 // Tuổi xuất hiện đầu / hiện tại
+  weapon?: string;              // Vũ khí chủ lực
+  personality?: string[];       // Tính cách (3-5 từ khoá)
+  motivation?: string;          // Động cơ
+  weakness?: string;            // Điểm yếu
+  quotes?: string[];            // Câu thoại tiêu biểu
+  mentionsByArc?: { arc: string; value: number }[]; // mật độ xuất hiện
 };
+
 
 export type Relation = {
   from: string;
@@ -170,7 +185,30 @@ const phamNhan: Story = {
         { age: "18 tuổi", ch: 60, title: "Đột phá Trúc Cơ Kỳ", note: "Phản sát sư huynh, chính thức thoát khỏi khống chế." },
         { age: "21 tuổi", ch: 180, title: "Gia nhập Hoàng Phong Cốc", note: "Chính thức bước chân vào Tu Tiên giới." },
       ],
+      spiritualRoot: "Tứ linh căn (Nguỵ linh căn)",
+      destinedArtifact: "Chưởng Thiên Bình",
+      mainTechnique: "Thanh Nguyên Kiếm Quyết",
+      finalRealm: "Đại Thừa Kỳ → Độ Kiếp",
+      gender: "Nam",
+      birthplace: "Thôn quê Việt Quốc, gia đình nông dân nghèo",
+      age: "10 → 1000+ tuổi",
+      weapon: "Thanh Trúc Phong Vân Kiếm",
+      personality: ["Cẩn trọng", "Đa nghi", "Quyết đoán", "Kiên nhẫn", "Thực dụng"],
+      motivation: "Trường sinh, vượt thoát kiếp phàm nhân vô danh.",
+      weakness: "Linh căn kém, không thiên phú — phải bù bằng cơ duyên & tính toán.",
+      quotes: [
+        "Ta không phải thiên tài, ta chỉ là phàm nhân biết tính toán.",
+        "Người chết thì không cần đạo lý.",
+      ],
+      mentionsByArc: [
+        { arc: "Thất Huyền Môn", value: 62 },
+        { arc: "Hoàng Phong Cốc", value: 88 },
+        { arc: "Loạn Tinh Hải", value: 95 },
+        { arc: "Linh giới", value: 78 },
+        { arc: "Tiên giới", value: 70 },
+      ],
     },
+
     {
       id: "mac-dai-phu",
       name: "Mặc Đại Phu",
