@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Building2,
   Activity,
+  ShieldCheck,
 } from "lucide-react";
 
 export const Route = createFileRoute("/story/$slug/")({
