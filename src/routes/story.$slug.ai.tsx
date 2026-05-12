@@ -940,3 +940,38 @@ function dispositionMeta(k: string) {
   };
   return map[k] ?? map.raw_only;
 }
+
+function AdminBtn({
+  icon: Icon,
+  label,
+  hint,
+  onClick,
+  tone = "default",
+}: {
+  icon: typeof Zap;
+  label: string;
+  hint: string;
+  onClick: () => void;
+  tone?: "default" | "primary" | "warn" | "danger";
+}) {
+  const toneCls =
+    tone === "primary"
+      ? "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20"
+      : tone === "warn"
+        ? "border-accent/30 bg-accent/10 text-accent hover:bg-accent/20"
+        : tone === "danger"
+          ? "border-destructive/40 bg-destructive/15 text-destructive hover:bg-destructive/25"
+          : "border-border bg-background/40 text-foreground hover:bg-white/5";
+  return (
+    <button
+      onClick={onClick}
+      className={`flex w-full items-start gap-2 rounded-md border px-2 py-1.5 text-left text-[11px] transition ${toneCls}`}
+    >
+      <Icon className="mt-0.5 size-3.5 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold leading-tight">{label}</div>
+        <div className="mt-0.5 text-[9.5px] opacity-70 leading-tight">{hint}</div>
+      </div>
+    </button>
+  );
+}
