@@ -14,6 +14,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as AdminUploadRouteImport } from './routes/admin.upload'
+import { Route as AdminTranslateRouteImport } from './routes/admin.translate'
 import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
 import { Route as AdminStoriesIndexRouteImport } from './routes/admin.stories.index'
 import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
@@ -50,6 +51,11 @@ const StorySlugRoute = StorySlugRouteImport.update({
 const AdminUploadRoute = AdminUploadRouteImport.update({
   id: '/upload',
   path: '/upload',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTranslateRoute = AdminTranslateRouteImport.update({
+  id: '/translate',
+  path: '/translate',
   getParentRoute: () => AdminRoute,
 } as any)
 const StorySlugIndexRoute = StorySlugIndexRouteImport.update({
@@ -117,6 +123,7 @@ const StorySlugCharactersIdRoute = StorySlugCharactersIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/translate': typeof AdminTranslateRoute
   '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/translate': typeof AdminTranslateRoute
   '/admin/upload': typeof AdminUploadRoute
   '/admin': typeof AdminIndexRoute
   '/admin/stories/$slug': typeof AdminStoriesSlugRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/translate': typeof AdminTranslateRoute
   '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
   '/admin/': typeof AdminIndexRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin/translate'
     | '/admin/upload'
     | '/story/$slug'
     | '/admin/'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/translate'
     | '/admin/upload'
     | '/admin'
     | '/admin/stories/$slug'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin/translate'
     | '/admin/upload'
     | '/story/$slug'
     | '/admin/'
@@ -269,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/upload'
       fullPath: '/admin/upload'
       preLoaderRoute: typeof AdminUploadRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/translate': {
+      id: '/admin/translate'
+      path: '/translate'
+      fullPath: '/admin/translate'
+      preLoaderRoute: typeof AdminTranslateRouteImport
       parentRoute: typeof AdminRoute
     }
     '/story/$slug/': {
@@ -359,6 +378,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminTranslateRoute: typeof AdminTranslateRoute
   AdminUploadRoute: typeof AdminUploadRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminStoriesSlugRoute: typeof AdminStoriesSlugRoute
@@ -367,6 +387,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminTranslateRoute: AdminTranslateRoute,
   AdminUploadRoute: AdminUploadRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminStoriesSlugRoute: AdminStoriesSlugRoute,
@@ -412,3 +433,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
