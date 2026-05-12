@@ -106,7 +106,7 @@ function Action({
   title,
   desc,
 }: {
-  to: "/admin/stories" | "/admin/stories/new" | "/admin/upload";
+  to: "/admin/stories" | "/admin/stories/new" | "/admin/upload" | "/admin/translate";
   icon: typeof Library;
   title: string;
   desc: string;
