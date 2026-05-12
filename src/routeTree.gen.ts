@@ -14,6 +14,9 @@ import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
 import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
 import { Route as StorySlugGraphRouteImport } from './routes/story.$slug.graph'
+import { Route as StorySlugSectsIndexRouteImport } from './routes/story.$slug.sects.index'
+import { Route as StorySlugCharactersIndexRouteImport } from './routes/story.$slug.characters.index'
+import { Route as StorySlugSectsIdRouteImport } from './routes/story.$slug.sects.$id'
 import { Route as StorySlugReadChapterRouteImport } from './routes/story.$slug.read.$chapter'
 import { Route as StorySlugCharactersIdRouteImport } from './routes/story.$slug.characters.$id'
 
@@ -42,6 +45,22 @@ const StorySlugGraphRoute = StorySlugGraphRouteImport.update({
   path: '/graph',
   getParentRoute: () => StorySlugRoute,
 } as any)
+const StorySlugSectsIndexRoute = StorySlugSectsIndexRouteImport.update({
+  id: '/sects/',
+  path: '/sects/',
+  getParentRoute: () => StorySlugRoute,
+} as any)
+const StorySlugCharactersIndexRoute =
+  StorySlugCharactersIndexRouteImport.update({
+    id: '/characters/',
+    path: '/characters/',
+    getParentRoute: () => StorySlugRoute,
+  } as any)
+const StorySlugSectsIdRoute = StorySlugSectsIdRouteImport.update({
+  id: '/sects/$id',
+  path: '/sects/$id',
+  getParentRoute: () => StorySlugRoute,
+} as any)
 const StorySlugReadChapterRoute = StorySlugReadChapterRouteImport.update({
   id: '/read/$chapter',
   path: '/read/$chapter',
@@ -61,6 +80,9 @@ export interface FileRoutesByFullPath {
   '/story/$slug/': typeof StorySlugIndexRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
+  '/story/$slug/sects/$id': typeof StorySlugSectsIdRoute
+  '/story/$slug/characters/': typeof StorySlugCharactersIndexRoute
+  '/story/$slug/sects/': typeof StorySlugSectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,6 +91,9 @@ export interface FileRoutesByTo {
   '/story/$slug': typeof StorySlugIndexRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
+  '/story/$slug/sects/$id': typeof StorySlugSectsIdRoute
+  '/story/$slug/characters': typeof StorySlugCharactersIndexRoute
+  '/story/$slug/sects': typeof StorySlugSectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,6 +104,9 @@ export interface FileRoutesById {
   '/story/$slug/': typeof StorySlugIndexRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
+  '/story/$slug/sects/$id': typeof StorySlugSectsIdRoute
+  '/story/$slug/characters/': typeof StorySlugCharactersIndexRoute
+  '/story/$slug/sects/': typeof StorySlugSectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,6 +118,9 @@ export interface FileRouteTypes {
     | '/story/$slug/'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
+    | '/story/$slug/sects/$id'
+    | '/story/$slug/characters/'
+    | '/story/$slug/sects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -98,6 +129,9 @@ export interface FileRouteTypes {
     | '/story/$slug'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
+    | '/story/$slug/sects/$id'
+    | '/story/$slug/characters'
+    | '/story/$slug/sects'
   id:
     | '__root__'
     | '/'
@@ -107,6 +141,9 @@ export interface FileRouteTypes {
     | '/story/$slug/'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
+    | '/story/$slug/sects/$id'
+    | '/story/$slug/characters/'
+    | '/story/$slug/sects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -151,6 +188,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StorySlugGraphRouteImport
       parentRoute: typeof StorySlugRoute
     }
+    '/story/$slug/sects/': {
+      id: '/story/$slug/sects/'
+      path: '/sects'
+      fullPath: '/story/$slug/sects/'
+      preLoaderRoute: typeof StorySlugSectsIndexRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
+    '/story/$slug/characters/': {
+      id: '/story/$slug/characters/'
+      path: '/characters'
+      fullPath: '/story/$slug/characters/'
+      preLoaderRoute: typeof StorySlugCharactersIndexRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
+    '/story/$slug/sects/$id': {
+      id: '/story/$slug/sects/$id'
+      path: '/sects/$id'
+      fullPath: '/story/$slug/sects/$id'
+      preLoaderRoute: typeof StorySlugSectsIdRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
     '/story/$slug/read/$chapter': {
       id: '/story/$slug/read/$chapter'
       path: '/read/$chapter'
@@ -174,6 +232,9 @@ interface StorySlugRouteChildren {
   StorySlugIndexRoute: typeof StorySlugIndexRoute
   StorySlugCharactersIdRoute: typeof StorySlugCharactersIdRoute
   StorySlugReadChapterRoute: typeof StorySlugReadChapterRoute
+  StorySlugSectsIdRoute: typeof StorySlugSectsIdRoute
+  StorySlugCharactersIndexRoute: typeof StorySlugCharactersIndexRoute
+  StorySlugSectsIndexRoute: typeof StorySlugSectsIndexRoute
 }
 
 const StorySlugRouteChildren: StorySlugRouteChildren = {
@@ -182,6 +243,9 @@ const StorySlugRouteChildren: StorySlugRouteChildren = {
   StorySlugIndexRoute: StorySlugIndexRoute,
   StorySlugCharactersIdRoute: StorySlugCharactersIdRoute,
   StorySlugReadChapterRoute: StorySlugReadChapterRoute,
+  StorySlugSectsIdRoute: StorySlugSectsIdRoute,
+  StorySlugCharactersIndexRoute: StorySlugCharactersIndexRoute,
+  StorySlugSectsIndexRoute: StorySlugSectsIndexRoute,
 }
 
 const StorySlugRouteWithChildren = StorySlugRoute._addFileChildren(
@@ -195,3 +259,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
