@@ -67,12 +67,21 @@ const TABS = [
   { id: "tokens", label: "Token & Chi phí", icon: Coins, group: "Bảng điều khiển" },
   { id: "flows", label: "Luồng AI", icon: Workflow, group: "Vận hành" },
   { id: "review", label: "Phê duyệt", icon: ShieldCheck, group: "Vận hành" },
+  { id: "gen-character", label: "Sinh ảnh nhân vật", icon: ImageIcon, group: "Sinh nội dung" },
+  { id: "gen-map", label: "Sinh ảnh bản đồ", icon: MapIcon, group: "Sinh nội dung" },
+  { id: "gen-relations", label: "Sinh quan hệ", icon: Network, group: "Sinh nội dung" },
   { id: "models", label: "Mô hình AI", icon: Cpu, group: "Cấu hình" },
   { id: "templates", label: "Mẫu trích xuất", icon: Layers, group: "Cấu hình" },
   { id: "pipeline", label: "Sơ đồ pipeline", icon: Activity, group: "Tham khảo" },
   { id: "runs", label: "Lịch sử chạy", icon: Bot, group: "Tham khảo" },
   { id: "visual", label: "Hồ sơ hình ảnh", icon: ImageIcon, group: "Tham khảo" },
   { id: "qa", label: "Hỏi đáp AI", icon: Brain, group: "Tham khảo" },
+] as const;
+
+const ADMIN_LINKS = [
+  { to: "/admin/stories", label: "Quản lý truyện", icon: Library },
+  { to: "/admin/upload", label: "Nạp chương (txt/folder)", icon: FileUp },
+  { to: "/admin/translate", label: "Dịch chương", icon: Languages },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
