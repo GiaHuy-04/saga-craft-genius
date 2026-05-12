@@ -97,6 +97,21 @@ function StoryHome() {
                     </div>
                   </div>
                 </Link>
+                <Link
+                  to="/story/$slug/ai"
+                  params={{ slug }}
+                  className="group flex items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-5 py-3 hover:bg-destructive/20"
+                >
+                  <ShieldCheck className="size-4 text-destructive" />
+                  <div className="text-left">
+                    <div className="font-mono text-[9px] uppercase tracking-widest text-destructive/80">
+                      Admin · Quản trị AI
+                    </div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-destructive">
+                      Mở AI Intelligence Hub
+                    </div>
+                  </div>
+                </Link>
               </div>
             </div>
           </div>
