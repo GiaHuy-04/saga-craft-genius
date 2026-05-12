@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import {
   Activity,
@@ -10,9 +10,14 @@ import {
   Coins,
   Cpu,
   FileSearch,
+  FileUp,
   Gauge,
   Image as ImageIcon,
+  Languages,
   Layers,
+  Library,
+  Map as MapIcon,
+  Network,
   Pause,
   Play,
   Plus,
@@ -32,6 +37,7 @@ import {
   StopCircle,
   ChevronDown,
 } from "lucide-react";
+import { GenCharacterPanel, GenMapPanel, GenRelationsPanel } from "@/components/aiHub/GenPanels";
 import { getStory } from "@/data/stories";
 import {
   pipelineStages,
@@ -61,12 +67,21 @@ const TABS = [
   { id: "tokens", label: "Token & Chi phí", icon: Coins, group: "Bảng điều khiển" },
   { id: "flows", label: "Luồng AI", icon: Workflow, group: "Vận hành" },
   { id: "review", label: "Phê duyệt", icon: ShieldCheck, group: "Vận hành" },
+  { id: "gen-character", label: "Sinh ảnh nhân vật", icon: ImageIcon, group: "Sinh nội dung" },
+  { id: "gen-map", label: "Sinh ảnh bản đồ", icon: MapIcon, group: "Sinh nội dung" },
+  { id: "gen-relations", label: "Sinh quan hệ", icon: Network, group: "Sinh nội dung" },
   { id: "models", label: "Mô hình AI", icon: Cpu, group: "Cấu hình" },
   { id: "templates", label: "Mẫu trích xuất", icon: Layers, group: "Cấu hình" },
   { id: "pipeline", label: "Sơ đồ pipeline", icon: Activity, group: "Tham khảo" },
   { id: "runs", label: "Lịch sử chạy", icon: Bot, group: "Tham khảo" },
   { id: "visual", label: "Hồ sơ hình ảnh", icon: ImageIcon, group: "Tham khảo" },
   { id: "qa", label: "Hỏi đáp AI", icon: Brain, group: "Tham khảo" },
+] as const;
+
+const ADMIN_LINKS = [
+  { to: "/admin/stories", label: "Quản lý truyện", icon: Library },
+  { to: "/admin/upload", label: "Nạp chương (txt/folder)", icon: FileUp },
+  { to: "/admin/translate", label: "Dịch chương", icon: Languages },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -162,6 +177,27 @@ function AIHub() {
               })}
             </div>
           ))}
+
+          {/* Admin shortcuts */}
+          <div className="mb-3 mt-4 border-t border-border pt-3">
+            <div className="px-2 pb-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-destructive/80">
+              Quản trị nội dung
+            </div>
+            {ADMIN_LINKS.map((l) => {
+              const Icon = l.icon;
+              return (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[12px] text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Icon className="size-3.5" />
+                  <span className="flex-1">{l.label}</span>
+                  <ChevronRight className="size-3 opacity-50" />
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
         {/* Spoiler scope */}
@@ -250,6 +286,9 @@ function AIHub() {
                 }}
               />
             )}
+            {tab === "gen-character" && <GenCharacterPanel story={story} maxChapter={maxChapter} />}
+            {tab === "gen-map" && <GenMapPanel story={story} maxChapter={maxChapter} />}
+            {tab === "gen-relations" && <GenRelationsPanel story={story} maxChapter={maxChapter} />}
             {tab === "templates" && <TemplatesPanel />}
             {tab === "pipeline" && <PipelinePanel maxChapter={maxChapter} />}
             {tab === "runs" && <RunsPanel />}
