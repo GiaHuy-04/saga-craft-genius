@@ -138,6 +138,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Sparkles className="size-3.5" />
             AI
           </button>
+          <Link
+            to="/admin"
+            className="flex items-center gap-1.5 rounded-full bg-destructive/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-destructive ring-1 ring-destructive/30 hover:bg-destructive/25"
+            title="Admin · Quản lý truyện · Nạp chương · Dịch"
+          >
+            <ShieldCheck className="size-3.5" />
+            Admin
+          </Link>
         </div>
       </header>
 
