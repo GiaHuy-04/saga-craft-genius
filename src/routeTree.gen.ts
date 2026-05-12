@@ -14,6 +14,7 @@ import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
 import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
 import { Route as StorySlugGraphRouteImport } from './routes/story.$slug.graph'
+import { Route as StorySlugAiRouteImport } from './routes/story.$slug.ai'
 import { Route as StorySlugSectsIndexRouteImport } from './routes/story.$slug.sects.index'
 import { Route as StorySlugCharactersIndexRouteImport } from './routes/story.$slug.characters.index'
 import { Route as StorySlugSectsIdRouteImport } from './routes/story.$slug.sects.$id'
@@ -43,6 +44,11 @@ const StorySlugMapRoute = StorySlugMapRouteImport.update({
 const StorySlugGraphRoute = StorySlugGraphRouteImport.update({
   id: '/graph',
   path: '/graph',
+  getParentRoute: () => StorySlugRoute,
+} as any)
+const StorySlugAiRoute = StorySlugAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => StorySlugRoute,
 } as any)
 const StorySlugSectsIndexRoute = StorySlugSectsIndexRouteImport.update({
@@ -75,6 +81,7 @@ const StorySlugCharactersIdRoute = StorySlugCharactersIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
+  '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
   '/story/$slug/map': typeof StorySlugMapRoute
   '/story/$slug/': typeof StorySlugIndexRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
   '/story/$slug/map': typeof StorySlugMapRoute
   '/story/$slug': typeof StorySlugIndexRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
+  '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
   '/story/$slug/map': typeof StorySlugMapRoute
   '/story/$slug/': typeof StorySlugIndexRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/story/$slug'
+    | '/story/$slug/ai'
     | '/story/$slug/graph'
     | '/story/$slug/map'
     | '/story/$slug/'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/story/$slug/ai'
     | '/story/$slug/graph'
     | '/story/$slug/map'
     | '/story/$slug'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/story/$slug'
+    | '/story/$slug/ai'
     | '/story/$slug/graph'
     | '/story/$slug/map'
     | '/story/$slug/'
@@ -188,6 +200,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StorySlugGraphRouteImport
       parentRoute: typeof StorySlugRoute
     }
+    '/story/$slug/ai': {
+      id: '/story/$slug/ai'
+      path: '/ai'
+      fullPath: '/story/$slug/ai'
+      preLoaderRoute: typeof StorySlugAiRouteImport
+      parentRoute: typeof StorySlugRoute
+    }
     '/story/$slug/sects/': {
       id: '/story/$slug/sects/'
       path: '/sects'
@@ -227,6 +246,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface StorySlugRouteChildren {
+  StorySlugAiRoute: typeof StorySlugAiRoute
   StorySlugGraphRoute: typeof StorySlugGraphRoute
   StorySlugMapRoute: typeof StorySlugMapRoute
   StorySlugIndexRoute: typeof StorySlugIndexRoute
@@ -238,6 +258,7 @@ interface StorySlugRouteChildren {
 }
 
 const StorySlugRouteChildren: StorySlugRouteChildren = {
+  StorySlugAiRoute: StorySlugAiRoute,
   StorySlugGraphRoute: StorySlugGraphRoute,
   StorySlugMapRoute: StorySlugMapRoute,
   StorySlugIndexRoute: StorySlugIndexRoute,
