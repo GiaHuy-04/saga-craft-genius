@@ -9,22 +9,36 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
+import { Route as AdminStoriesIndexRouteImport } from './routes/admin.stories.index'
 import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
 import { Route as StorySlugGraphRouteImport } from './routes/story.$slug.graph'
 import { Route as StorySlugAiRouteImport } from './routes/story.$slug.ai'
+import { Route as AdminStoriesNewRouteImport } from './routes/admin.stories.new'
 import { Route as StorySlugSectsIndexRouteImport } from './routes/story.$slug.sects.index'
 import { Route as StorySlugCharactersIndexRouteImport } from './routes/story.$slug.characters.index'
 import { Route as StorySlugSectsIdRouteImport } from './routes/story.$slug.sects.$id'
 import { Route as StorySlugReadChapterRouteImport } from './routes/story.$slug.read.$chapter'
 import { Route as StorySlugCharactersIdRouteImport } from './routes/story.$slug.characters.$id'
 
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const StorySlugRoute = StorySlugRouteImport.update({
   id: '/story/$slug',
@@ -35,6 +49,11 @@ const StorySlugIndexRoute = StorySlugIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => StorySlugRoute,
+} as any)
+const AdminStoriesIndexRoute = AdminStoriesIndexRouteImport.update({
+  id: '/stories/',
+  path: '/stories/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const StorySlugMapRoute = StorySlugMapRouteImport.update({
   id: '/map',
@@ -50,6 +69,11 @@ const StorySlugAiRoute = StorySlugAiRouteImport.update({
   id: '/ai',
   path: '/ai',
   getParentRoute: () => StorySlugRoute,
+} as any)
+const AdminStoriesNewRoute = AdminStoriesNewRouteImport.update({
+  id: '/stories/new',
+  path: '/stories/new',
+  getParentRoute: () => AdminRoute,
 } as any)
 const StorySlugSectsIndexRoute = StorySlugSectsIndexRouteImport.update({
   id: '/sects/',
@@ -80,10 +104,14 @@ const StorySlugCharactersIdRoute = StorySlugCharactersIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/story/$slug': typeof StorySlugRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
+  '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
   '/story/$slug/map': typeof StorySlugMapRoute
+  '/admin/stories/': typeof AdminStoriesIndexRoute
   '/story/$slug/': typeof StorySlugIndexRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
@@ -93,9 +121,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
   '/story/$slug/map': typeof StorySlugMapRoute
+  '/admin/stories': typeof AdminStoriesIndexRoute
   '/story/$slug': typeof StorySlugIndexRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
@@ -106,10 +137,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/story/$slug': typeof StorySlugRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
+  '/admin/stories/new': typeof AdminStoriesNewRoute
   '/story/$slug/ai': typeof StorySlugAiRoute
   '/story/$slug/graph': typeof StorySlugGraphRoute
   '/story/$slug/map': typeof StorySlugMapRoute
+  '/admin/stories/': typeof AdminStoriesIndexRoute
   '/story/$slug/': typeof StorySlugIndexRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
@@ -121,10 +156,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/story/$slug'
+    | '/admin/'
+    | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
     | '/story/$slug/map'
+    | '/admin/stories/'
     | '/story/$slug/'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
@@ -134,9 +173,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
+    | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
     | '/story/$slug/map'
+    | '/admin/stories'
     | '/story/$slug'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
@@ -146,10 +188,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/story/$slug'
+    | '/admin/'
+    | '/admin/stories/new'
     | '/story/$slug/ai'
     | '/story/$slug/graph'
     | '/story/$slug/map'
+    | '/admin/stories/'
     | '/story/$slug/'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
@@ -160,17 +206,32 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   StorySlugRoute: typeof StorySlugRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/story/$slug': {
       id: '/story/$slug'
@@ -185,6 +246,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/story/$slug/'
       preLoaderRoute: typeof StorySlugIndexRouteImport
       parentRoute: typeof StorySlugRoute
+    }
+    '/admin/stories/': {
+      id: '/admin/stories/'
+      path: '/stories'
+      fullPath: '/admin/stories/'
+      preLoaderRoute: typeof AdminStoriesIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/story/$slug/map': {
       id: '/story/$slug/map'
@@ -206,6 +274,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/story/$slug/ai'
       preLoaderRoute: typeof StorySlugAiRouteImport
       parentRoute: typeof StorySlugRoute
+    }
+    '/admin/stories/new': {
+      id: '/admin/stories/new'
+      path: '/stories/new'
+      fullPath: '/admin/stories/new'
+      preLoaderRoute: typeof AdminStoriesNewRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/story/$slug/sects/': {
       id: '/story/$slug/sects/'
@@ -245,6 +320,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminStoriesNewRoute: typeof AdminStoriesNewRoute
+  AdminStoriesIndexRoute: typeof AdminStoriesIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminIndexRoute: AdminIndexRoute,
+  AdminStoriesNewRoute: AdminStoriesNewRoute,
+  AdminStoriesIndexRoute: AdminStoriesIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface StorySlugRouteChildren {
   StorySlugAiRoute: typeof StorySlugAiRoute
   StorySlugGraphRoute: typeof StorySlugGraphRoute
@@ -275,8 +364,19 @@ const StorySlugRouteWithChildren = StorySlugRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   StorySlugRoute: StorySlugRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
