@@ -177,6 +177,27 @@ function AIHub() {
               })}
             </div>
           ))}
+
+          {/* Admin shortcuts */}
+          <div className="mb-3 mt-4 border-t border-border pt-3">
+            <div className="px-2 pb-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-destructive/80">
+              Quản trị nội dung
+            </div>
+            {ADMIN_LINKS.map((l) => {
+              const Icon = l.icon;
+              return (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-[12px] text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Icon className="size-3.5" />
+                  <span className="flex-1">{l.label}</span>
+                  <ChevronRight className="size-3 opacity-50" />
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
         {/* Spoiler scope */}
