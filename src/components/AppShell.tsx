@@ -10,6 +10,7 @@ import {
   LayoutGrid,
   Building2,
   Brain,
+  ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
 import { AICompanion } from "./AICompanion";
