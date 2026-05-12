@@ -18,7 +18,22 @@ export type Character = {
   importance: number; // 0-10
   ai: { survival: number; arc: string; threat: number; insight: string };
   timeline: { age?: string; ch: number; title: string; note: string }[];
+  // ─── optional rich profile ───
+  spiritualRoot?: string;       // Linh căn
+  destinedArtifact?: string;    // Bản mệnh pháp bảo
+  mainTechnique?: string;       // Công pháp chính
+  finalRealm?: string;          // Cảnh giới cuối
+  gender?: "Nam" | "Nữ" | "Khác";
+  birthplace?: string;          // Xuất thân
+  age?: string;                 // Tuổi xuất hiện đầu / hiện tại
+  weapon?: string;              // Vũ khí chủ lực
+  personality?: string[];       // Tính cách (3-5 từ khoá)
+  motivation?: string;          // Động cơ
+  weakness?: string;            // Điểm yếu
+  quotes?: string[];            // Câu thoại tiêu biểu
+  mentionsByArc?: { arc: string; value: number }[]; // mật độ xuất hiện
 };
+
 
 export type Relation = {
   from: string;
