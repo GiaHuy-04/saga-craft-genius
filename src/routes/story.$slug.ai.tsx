@@ -286,6 +286,9 @@ function AIHub() {
                 }}
               />
             )}
+            {tab === "gen-character" && <GenCharacterPanel story={story} maxChapter={maxChapter} />}
+            {tab === "gen-map" && <GenMapPanel story={story} maxChapter={maxChapter} />}
+            {tab === "gen-relations" && <GenRelationsPanel story={story} maxChapter={maxChapter} />}
             {tab === "templates" && <TemplatesPanel />}
             {tab === "pipeline" && <PipelinePanel maxChapter={maxChapter} />}
             {tab === "runs" && <RunsPanel />}
