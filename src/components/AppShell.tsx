@@ -9,6 +9,7 @@ import {
   ScrollText,
   LayoutGrid,
   Building2,
+  Brain,
 } from "lucide-react";
 import { useState } from "react";
 import { AICompanion } from "./AICompanion";
@@ -30,6 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { to: `/story/${slug}/sects`, label: "Tông môn", icon: Building2 },
         { to: `/story/${slug}/graph`, label: "Quan hệ", icon: Network },
         { to: `/story/${slug}/map`, label: "Bản đồ", icon: Map },
+        { to: `/story/${slug}/ai`, label: "AI Hub", icon: Brain },
       ]
     : [];
 
