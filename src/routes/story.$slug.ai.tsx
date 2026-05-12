@@ -63,12 +63,17 @@ function AIHub() {
   return (
     <div className="flex h-full overflow-hidden">
       {/* Left rail */}
-      <aside className="w-56 shrink-0 border-r border-border bg-panel/40 px-3 py-4">
+      <aside className="w-60 shrink-0 overflow-y-auto border-r border-border bg-panel/40 px-3 py-4">
         <div className="px-2 pb-3">
-          <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
-            AI Intelligence
+          <div className="flex items-center gap-1.5">
+            <span className="rounded bg-destructive/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-destructive ring-1 ring-destructive/30">
+              Admin
+            </span>
+            <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
+              AI Intelligence
+            </div>
           </div>
-          <div className="font-display text-base font-semibold">Hub</div>
+          <div className="mt-1 font-display text-base font-semibold">Hub</div>
         </div>
         <nav className="space-y-0.5">
           {TABS.map((t) => {
@@ -90,6 +95,60 @@ function AIHub() {
             );
           })}
         </nav>
+
+        {/* Admin actions */}
+        <div className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+          <div className="mb-2 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-destructive">
+            <Shield className="size-3" /> Admin actions
+          </div>
+          <div className="space-y-1.5">
+            <AdminBtn
+              icon={Zap}
+              label="Run pipeline (full)"
+              hint="Chạy 7 stage cho chương kế"
+              tone="primary"
+              onClick={() =>
+                alert(
+                  "Mock: enqueue full_enrichment cho ch." +
+                    (maxChapter + 1) +
+                    " — sẽ wire khi bật Cloud."
+                )
+              }
+            />
+            <AdminBtn
+              icon={ScanSearch}
+              label="Re-verify chương này"
+              hint="Verifier Pass-2 only"
+              onClick={() => alert("Mock: re-run verifier cho ch." + maxChapter)}
+            />
+            <AdminBtn
+              icon={CheckCircle2}
+              label="Approve all (low risk)"
+              hint="Auto-approve item changeRisk=low"
+              onClick={() => alert("Mock: approve toàn bộ pending low-risk.")}
+            />
+            <AdminBtn
+              icon={Trash2}
+              label="Reset · enrichment"
+              hint="Xoá enrichment, giữ canonical IDs"
+              tone="warn"
+              onClick={() =>
+                confirm("Reset enrichment? (giữ entities/locations/factions)") &&
+                alert("Mock: reset basic done.")
+              }
+            />
+            <AdminBtn
+              icon={AlertTriangle}
+              label="Reset · all"
+              hint="Xoá toàn bộ collection AI"
+              tone="danger"
+              onClick={() =>
+                confirm("Xoá TOÀN BỘ AI data? Source vẫn giữ.") &&
+                alert("Mock: full reset done.")
+              }
+            />
+          </div>
+        </div>
 
         <div className="mt-4 rounded-lg border border-border bg-background/50 p-3">
           <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
