@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
-import { Route as StorySlugAiRouteImport } from './routes/story.$slug.ai'
 import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
 import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
 import { Route as StorySlugGraphRouteImport } from './routes/story.$slug.graph'
@@ -45,6 +44,11 @@ const StorySlugMapRoute = StorySlugMapRouteImport.update({
 const StorySlugGraphRoute = StorySlugGraphRouteImport.update({
   id: '/graph',
   path: '/graph',
+  getParentRoute: () => StorySlugRoute,
+} as any)
+const StorySlugAiRoute = StorySlugAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => StorySlugRoute,
 } as any)
 const StorySlugAiRoute = StorySlugAiRouteImport.update({
