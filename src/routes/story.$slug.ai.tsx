@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import {
   Activity,
@@ -10,9 +10,14 @@ import {
   Coins,
   Cpu,
   FileSearch,
+  FileUp,
   Gauge,
   Image as ImageIcon,
+  Languages,
   Layers,
+  Library,
+  Map as MapIcon,
+  Network,
   Pause,
   Play,
   Plus,
@@ -32,6 +37,7 @@ import {
   StopCircle,
   ChevronDown,
 } from "lucide-react";
+import { GenCharacterPanel, GenMapPanel, GenRelationsPanel } from "@/components/aiHub/GenPanels";
 import { getStory } from "@/data/stories";
 import {
   pipelineStages,
