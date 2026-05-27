@@ -397,56 +397,144 @@ export const aiRuns: AIRun[] = [
   },
 ];
 
-export const templates: Template[] = [
-  {
-    id: "tpl_full",
-    type: "full_enrichment",
-    version: "1.4",
-    fields: ["entityMentions", "entityFacts", "visualMentions", "factionMemberships", "cultivationEvents", "romanceSignals", "characterEncounters", "locationMentions", "worldMapEvents", "storyArcEvents"],
-    description: "Full chapter intelligence — gửi toàn chương, trả tất cả buckets.",
-    active: true,
-  },
-  {
-    id: "tpl_char",
-    type: "character_enrichment",
-    version: "1.2",
-    fields: ["aliases", "visualMentions", "timelineEvents", "skills", "artifacts"],
-    description: "Tập trung vào nhân vật: alias mới, traits visual, timeline mốc lớn.",
-    active: true,
-  },
-  {
-    id: "tpl_faction",
-    type: "faction_enrichment",
-    version: "1.1",
-    fields: ["factionMemberships", "leadership", "territoryEvents", "internalConflicts"],
-    description: "Membership changes, promotion/demotion, lãnh thổ.",
-    active: true,
-  },
-  {
-    id: "tpl_cultivation",
-    type: "cultivation_enrichment",
-    version: "1.3",
+/* ───── 14 atomic templates (one bucket each) + 1 combined preset ───── */
+export type TemplateGroup = "foundation" | "world" | "graph_map" | "events" | "identity";
+
+export type TemplateMeta = Template & {
+  group: TemplateGroup;
+  /** trường JSON envelope template trả về */
+  bucket: string;
+  /** template phụ thuộc — phải chạy sau */
+  dependsOn?: string[];
+  /** ước lượng token output trung bình / chương */
+  avgTokensOut?: number;
+};
+
+export const templates: TemplateMeta[] = [
+  // FOUNDATION (luôn cần — phase 1)
+  { id: "tpl_character", type: "character", version: "2.0", group: "foundation", bucket: "characters",
+    fields: ["name", "aliases", "role", "firstAppearanceCh", "summary"],
+    description: "Nhân vật cốt lõi: tên, alias, vai trò, lần xuất hiện đầu tiên.",
+    avgTokensOut: 1800, active: true },
+  { id: "tpl_faction", type: "faction", version: "1.4", group: "foundation", bucket: "factions",
+    fields: ["name", "type", "headquarters", "leader", "firstAppearanceCh"],
+    description: "Phe phái / tông môn: tên, loại, đại bản doanh, thủ lĩnh.",
+    avgTokensOut: 1100, active: true },
+  { id: "tpl_location", type: "location", version: "1.3", group: "foundation", bucket: "locations",
+    fields: ["name", "type", "parentLocation", "firstAppearanceCh"],
+    description: "Địa điểm: tên, loại, cha địa lý.", avgTokensOut: 900, active: true },
+  { id: "tpl_relationship", type: "relationship", version: "1.5", group: "foundation", bucket: "relationships",
+    fields: ["fromCharacter", "toCharacter", "label", "since"],
+    description: "Quan hệ giữa hai nhân vật (label tổng quát, không phải sự kiện).",
+    avgTokensOut: 1400, active: true },
+
+  // WORLD (phase 2 — phụ thuộc foundation)
+  { id: "tpl_cultivation", type: "cultivation", version: "1.6", group: "world", bucket: "cultivation",
     fields: ["realmTransitions", "techniques", "artifacts", "spiritRoot"],
-    description: "Đột phá, công pháp mới, pháp bảo nhận được.",
-    active: true,
+    description: "Đột phá, công pháp, pháp bảo, linh căn.",
+    dependsOn: ["character"], avgTokensOut: 1600, active: true },
+  { id: "tpl_map", type: "map", version: "1.1", group: "graph_map", bucket: "mapNodes",
+    fields: ["nodes", "edges", "coordinates", "routes"],
+    description: "Map node + cạnh nối + toạ độ (canonical / ai_inferred).",
+    dependsOn: ["location"], avgTokensOut: 1200, active: true },
+  { id: "tpl_timeline", type: "timeline", version: "1.2", group: "foundation", bucket: "timeline",
+    fields: ["events", "chapterRef", "involvedEntities"],
+    description: "Mốc thời gian chính của chương — neo cho các bucket sau.",
+    avgTokensOut: 1300, active: true },
+  { id: "tpl_visual_traits", type: "visual_traits", version: "1.0", group: "world", bucket: "visualTraits",
+    fields: ["character", "hair", "eyes", "clothing", "weapon", "permanent"],
+    description: "Đặc điểm hình thể bền vững (làm input cho sinh ảnh).",
+    dependsOn: ["character"], avgTokensOut: 1500, active: true },
+
+  // EVENTS (phase 3 — phụ thuộc foundation + timeline)
+  { id: "tpl_relation_events", type: "relation_events", version: "1.0", group: "events", bucket: "relationEvents",
+    fields: ["chapterNo", "actors", "delta", "evidence"],
+    description: "Sự kiện thay đổi quan hệ (gặp lần đầu, kết nghĩa, phản bội…).",
+    dependsOn: ["relationship", "timeline"], avgTokensOut: 1700, active: true },
+  { id: "tpl_character_attributes", type: "character_attributes", version: "1.0", group: "events", bucket: "characterAttributes",
+    fields: ["character", "trait", "value", "source"],
+    description: "Thuộc tính phái sinh (tính cách, kỹ năng, danh hiệu).",
+    dependsOn: ["character"], avgTokensOut: 1100, active: true },
+  { id: "tpl_location_events", type: "location_events", version: "1.0", group: "events", bucket: "locationEvents",
+    fields: ["location", "event", "chapterNo", "actors"],
+    description: "Sự kiện xảy ra tại địa điểm.",
+    dependsOn: ["location", "timeline"], avgTokensOut: 1300, active: true },
+  { id: "tpl_faction_events", type: "faction_events", version: "1.0", group: "events", bucket: "factionEvents",
+    fields: ["faction", "event", "chapterNo", "impact"],
+    description: "Sự kiện phe phái: chiến tranh, kết minh, suy vong.",
+    dependsOn: ["faction", "timeline"], avgTokensOut: 1300, active: true },
+
+  // IDENTITY / SCENES (phase 4 — phụ thuộc gần như tất cả)
+  { id: "tpl_scenes", type: "scenes", version: "1.0", group: "identity", bucket: "scenes",
+    fields: ["chapterNo", "sceneNo", "summary", "location", "actors", "mood"],
+    description: "Phân cảnh trong chương — neo cho map / sinh ảnh / search.",
+    dependsOn: ["location", "character", "timeline"], avgTokensOut: 2000, active: true },
+  { id: "tpl_identity_claims", type: "identity_claims", version: "1.0", group: "identity", bucket: "identityClaims",
+    fields: ["claim", "claimedBy", "evidence", "confidence"],
+    description: "Xác nhận / phủ định danh tính ẩn (vai trò thật, nguồn gốc).",
+    dependsOn: ["character"], avgTokensOut: 900, active: true },
+
+  // Combined fallback
+  { id: "tpl_full", type: "full_enrichment", version: "2.0", group: "foundation", bucket: "all",
+    fields: ["characters", "factions", "locations", "relationships", "cultivation", "timeline", "visualTraits", "relationEvents", "characterAttributes", "locationEvents", "factionEvents", "scenes", "identityClaims", "mapNodes"],
+    description: "Combined-JSON: gửi 1 prompt, trả tất cả 14 bucket trong một envelope (tiết kiệm token nhưng yêu cầu model mạnh).",
+    avgTokensOut: 9500, active: true },
+];
+
+/* ───── Workflow presets ───── */
+export type WorkflowPreset = {
+  id: string;
+  label: string;
+  description: string;
+  templates: string[]; // template.type
+  executionMode: "combined_json" | "parallel" | "sequential";
+  gapFill: boolean;
+};
+
+export const workflowPresets: WorkflowPreset[] = [
+  {
+    id: "preset_full",
+    label: "Đầy đủ (14 template)",
+    description: "Chạy toàn bộ pipeline + gap-fill round bù trường thiếu. Khuyên dùng combined-JSON cho model mạnh.",
+    templates: ["character", "faction", "location", "relationship", "cultivation", "map", "timeline", "visual_traits", "relation_events", "character_attributes", "location_events", "faction_events", "scenes", "identity_claims"],
+    executionMode: "combined_json",
+    gapFill: true,
   },
   {
-    id: "tpl_relation",
-    type: "relationship_enrichment",
-    version: "1.2",
-    fields: ["encounters", "romanceSignals", "timelineEvents", "labels"],
-    description: "Quan hệ thay đổi theo thời gian — affinity/romance score derived sau.",
-    active: true,
+    id: "preset_foundation",
+    label: "Foundation",
+    description: "Khởi tạo dữ liệu nền: nhân vật, phe phái, địa điểm, quan hệ, timeline.",
+    templates: ["character", "faction", "location", "relationship", "timeline"],
+    executionMode: "parallel",
+    gapFill: false,
   },
   {
-    id: "tpl_map",
-    type: "location_enrichment",
-    version: "1.0",
-    fields: ["locationMentions", "coordinates", "routes", "territories"],
-    description: "Map nodes, connections, coordinateType (canonical/ai_inferred/manual_curated).",
-    active: false,
+    id: "preset_phase5",
+    label: "Phase 5 (graph + map)",
+    description: "Sau foundation: dựng đồ thị quan hệ + bản đồ + sự kiện liên đới.",
+    templates: ["relationship", "relation_events", "map", "location_events", "faction_events"],
+    executionMode: "parallel",
+    gapFill: true,
+  },
+  {
+    id: "preset_world",
+    label: "World (visual + cultivation)",
+    description: "Làm giàu thế giới: tu luyện, đặc điểm hình thể, phân cảnh để sinh ảnh.",
+    templates: ["cultivation", "visual_traits", "scenes", "identity_claims"],
+    executionMode: "sequential",
+    gapFill: true,
+  },
+  {
+    id: "preset_custom",
+    label: "Tự chọn",
+    description: "Tự chọn template + execution mode + gap-fill.",
+    templates: [],
+    executionMode: "parallel",
+    gapFill: false,
   },
 ];
+
+
 
 export const dailyStats = [
   { day: "T2", chapters: 8, items: 142, review: 4, approved: 138 },
