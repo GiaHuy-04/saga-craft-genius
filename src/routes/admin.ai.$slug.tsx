@@ -38,6 +38,10 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { GenCharacterPanel, GenMapPanel, GenRelationsPanel } from "@/components/aiHub/GenPanels";
+import { AuditLog } from "@/components/aiHub/AuditLog";
+import { ReviewQueueV2 } from "@/components/aiHub/ReviewQueueV2";
+import { FlowAlerts, GlobalLoopBanner } from "@/components/aiHub/FlowAlerts";
+import { PolicyGateDiagram } from "@/components/aiHub/PolicyGateDiagram";
 import { getStory } from "@/data/stories";
 import {
   pipelineStages,
@@ -72,13 +76,14 @@ export const Route = createFileRoute("/admin/ai/$slug")({
 const TABS = [
   { id: "overview", label: "Tổng quan", icon: Gauge, group: "Bảng điều khiển" },
   { id: "tokens", label: "Token & Chi phí", icon: Coins, group: "Bảng điều khiển" },
-  { id: "flows", label: "Luồng AI", icon: Workflow, group: "Vận hành" },
-  { id: "review", label: "Phê duyệt", icon: ShieldCheck, group: "Vận hành" },
+  { id: "flows", label: "Luồng AI · vận hành", icon: Workflow, group: "4 trục công việc" },
+  { id: "review", label: "Hàng chờ duyệt · kết quả", icon: ShieldCheck, group: "4 trục công việc" },
+  { id: "audit", label: "Nhật ký AI · debug", icon: FileSearch, group: "4 trục công việc" },
+  { id: "templates", label: "Mẫu & Chính sách", icon: Layers, group: "4 trục công việc" },
   { id: "gen-character", label: "Sinh ảnh nhân vật", icon: ImageIcon, group: "Sinh nội dung" },
   { id: "gen-map", label: "Sinh ảnh bản đồ", icon: MapIcon, group: "Sinh nội dung" },
   { id: "gen-relations", label: "Sinh quan hệ", icon: Network, group: "Sinh nội dung" },
   { id: "models", label: "Mô hình AI", icon: Cpu, group: "Cấu hình" },
-  { id: "templates", label: "Mẫu trích xuất", icon: Layers, group: "Cấu hình" },
   { id: "pipeline", label: "Sơ đồ pipeline", icon: Activity, group: "Tham khảo" },
   { id: "runs", label: "Lịch sử chạy", icon: Bot, group: "Tham khảo" },
   { id: "visual", label: "Hồ sơ hình ảnh", icon: ImageIcon, group: "Tham khảo" },
@@ -270,13 +275,9 @@ function AIHub() {
               />
             )}
             {tab === "review" && (
-              <ReviewPanel
-                items={reviews}
-                maxChapter={maxChapter}
-                onOpen={setSelectedReview}
-                onDecide={decideReview}
-              />
+              <ReviewQueueV2 reviews={reviews} onDecide={decideReview} />
             )}
+            {tab === "audit" && <AuditLog storyId={story.slug} />}
             {tab === "models" && (
               <ModelsPanel
                 defaultModel={defaultModel}
