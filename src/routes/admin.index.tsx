@@ -112,7 +112,7 @@ function Action({
   title,
   desc,
 }: {
-  to: "/admin/stories" | "/admin/stories/new" | "/admin/upload" | "/admin/translate";
+  to: "/admin/stories" | "/admin/stories/new" | "/admin/upload" | "/admin/translate" | "/admin/ai";
   icon: typeof Library;
   title: string;
   desc: string;
