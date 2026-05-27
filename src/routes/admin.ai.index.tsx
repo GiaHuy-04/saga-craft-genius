@@ -3,7 +3,7 @@ import { Brain, ChevronRight, Sparkles } from "lucide-react";
 import { useAdminStories } from "@/stores/adminStore";
 import { aiFlows } from "@/data/aiPipeline";
 
-export const Route = createFileRoute("/admin/ai")({
+export const Route = createFileRoute("/admin/ai/")({
   component: AdminAIHub,
 });
 
