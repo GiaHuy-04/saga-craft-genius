@@ -851,6 +851,7 @@ export const aiFlows: AIFlow[] = [
       { no: 69, title: "—", status: "queued", template: "full_enrichment" },
       { no: 70, title: "—", status: "queued", template: "full_enrichment" },
     ],
+    needsHumanCount: 3,
   },
   {
     id: "flow_202",
