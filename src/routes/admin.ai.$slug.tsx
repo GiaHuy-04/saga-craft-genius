@@ -1987,9 +1987,10 @@ function TemplatesPanel() {
   return (
     <div className="space-y-4">
       <SectionTitle
-        title="Mẫu trích xuất"
-        subtitle="Mỗi loại entity có template định nghĩa fields cần lấy. Có versioning."
+        title="Mẫu & Chính sách"
+        subtitle="14 atomic template + 1 combined. Sơ đồ phân nhánh Policy Gate quyết định item nào auto vs cần người."
       />
+      <PolicyGateDiagram />
       <div className="grid grid-cols-2 gap-3">
         {templates.map((t) => (
           <div key={t.id} className="rounded-lg border border-border bg-panel/60 p-4">
