@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   Activity, AlertTriangle, ArrowLeft, ChevronRight, Coins, Cpu, Image as ImageIcon,
-  Pause, PlayCircle, RefreshCw, ShieldCheck, Workflow, XCircle, Zap,
+  Pause, PlayCircle, RefreshCw, ShieldCheck, Sparkles, Workflow, XCircle, Zap,
 } from "lucide-react";
 import {
   aiFlows, budget, getFlowBucket, getApprovalReason, type AIFlow, type FlowBucket,
