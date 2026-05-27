@@ -44,6 +44,7 @@ import {
   reviewItems as seedReviewItems,
   aiRuns,
   templates,
+  workflowPresets,
   dispositionBreakdown,
   dailyStats,
   trustScore,
@@ -56,6 +57,9 @@ import {
   type ReviewItem,
   type AIFlow,
   type FlowStep,
+  type ExecutionMode,
+  type TemplateGroup,
+  type TemplateMeta,
 } from "@/data/aiPipeline";
 
 export const Route = createFileRoute("/admin/ai/$slug")({
@@ -80,6 +84,24 @@ const TABS = [
 
 
 type TabId = (typeof TABS)[number]["id"];
+
+const TEMPLATE_LABEL: Record<string, string> = {
+  character: "Nhân vật",
+  faction: "Phe phái",
+  location: "Địa điểm",
+  relationship: "Quan hệ",
+  cultivation: "Tu luyện",
+  map: "Bản đồ",
+  timeline: "Mốc thời gian",
+  visual_traits: "Đặc điểm hình thể",
+  relation_events: "Sự kiện quan hệ",
+  character_attributes: "Thuộc tính nhân vật",
+  location_events: "Sự kiện địa điểm",
+  faction_events: "Sự kiện phe phái",
+  scenes: "Cảnh",
+  identity_claims: "Xác nhận danh tính",
+  full_enrichment: "Combined JSON",
+};
 
 function AIHub() {
   const { slug } = Route.useParams();
@@ -702,8 +724,73 @@ function FlowsPanel({
               })}
             </div>
 
-            {/* Templates running */}
-            {f.templates && f.templates.length > 0 && (
+            {/* Execution mode + gap-fill badges */}
+            {(f.executionMode || f.gapFill) && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                {f.executionMode && (
+                  <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-accent">
+                    mode: {f.executionMode}
+                  </span>
+                )}
+                {f.gapFill && (
+                  <span className="rounded border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-primary">
+                    gap-fill · round {f.gapFillRound ?? 0}
+                  </span>
+                )}
+                {f.presetId && (
+                  <span className="rounded border border-border bg-background/40 px-1.5 py-0.5 font-mono text-muted-foreground">
+                    preset: {f.presetId.replace("preset_", "")}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Per-template live progress */}
+            {f.templateProgress && f.templateProgress.length > 0 && (
+              <div className="mt-3 rounded-md border border-border bg-background/40 p-2.5">
+                <div className="mb-1.5 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
+                  <span>Tiến độ {f.templateProgress.length} template</span>
+                  <span>
+                    {f.templateProgress.reduce((s, p) => s + p.done, 0)}/
+                    {f.templateProgress.reduce((s, p) => s + p.total, 0)} chương·bucket
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 md:grid-cols-3">
+                  {f.templateProgress.map((p) => {
+                    const pct = p.total === 0 ? 0 : (p.done / p.total) * 100;
+                    const color =
+                      p.status === "failed"
+                        ? "bg-destructive"
+                        : p.status === "partial"
+                          ? "bg-accent"
+                          : p.status === "ok"
+                            ? "bg-primary/60"
+                            : p.status === "running"
+                              ? "bg-primary"
+                              : "bg-muted-foreground/30";
+                    return (
+                      <div key={p.template}>
+                        <div className="flex items-center justify-between text-[10.5px]">
+                          <span className="truncate font-display">
+                            {TEMPLATE_LABEL[p.template] ?? p.template}
+                          </span>
+                          <span className="font-mono text-[9.5px] text-muted-foreground">
+                            {p.done}/{p.total}
+                            {p.missingFields ? ` · ${p.missingFields} miss` : ""}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-background">
+                          <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Templates compact chips */}
+            {f.templates && f.templates.length > 0 && !f.templateProgress?.length && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
                 <span className="font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
                   Template ({f.templates.length})
@@ -717,7 +804,7 @@ function FlowsPanel({
                         : "border-border bg-background/40 text-muted-foreground"
                     }`}
                   >
-                    {t}
+                    {TEMPLATE_LABEL[t] ?? t}
                   </span>
                 ))}
               </div>
@@ -1064,34 +1151,197 @@ function FlowBuilder({
             </Field>
           </div>
 
-          <Field label="Template chạy" hint="Có thể chọn nhiều template cùng quét một chương">
+          {/* ── Workflow preset ── */}
+          <Field
+            label="Workflow preset"
+            hint="Chọn preset → tự động set template + execution mode + gap-fill."
+          >
             <div className="flex flex-wrap gap-1.5">
-              {templates.map((t) => {
-                const active = draft.templates?.includes(t.type);
+              {workflowPresets.map((p) => {
+                const active = draft.presetId === p.id;
                 return (
                   <button
-                    key={t.id}
+                    key={p.id}
                     type="button"
-                    onClick={() => {
-                      const cur = draft.templates ?? [];
+                    onClick={() =>
                       update({
-                        templates: active
-                          ? cur.filter((x) => x !== t.type)
-                          : [...cur, t.type],
-                      });
-                    }}
-                    className={`rounded-full border px-2.5 py-1 text-[10.5px] font-mono ${
+                        presetId: p.id,
+                        templates: p.id === "preset_custom" ? draft.templates : p.templates,
+                        executionMode: p.executionMode,
+                        gapFill: p.gapFill,
+                      })
+                    }
+                    className={`rounded-md border px-3 py-1.5 text-[11px] font-semibold ${
                       active
                         ? "border-primary bg-primary/15 text-primary"
-                        : "border-border bg-background/40 text-muted-foreground"
+                        : "border-border bg-background/40 text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {t.type}
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+            {draft.presetId && (
+              <div className="mt-1.5 text-[10.5px] text-muted-foreground">
+                {workflowPresets.find((p) => p.id === draft.presetId)?.description}
+              </div>
+            )}
+          </Field>
+
+          {/* ── Atomic templates grid (14) ── */}
+          <Field
+            label={`Atomic templates · ${draft.templates?.length ?? 0}/${templates.filter((t) => t.type !== "full_enrichment").length} đã chọn`}
+            hint="Mỗi template = 1 bucket độc lập. Combined-JSON sẽ gộp các bucket đã chọn vào 1 prompt duy nhất."
+          >
+            <div className="space-y-2.5">
+              {(["foundation", "world", "graph_map", "events", "identity"] as TemplateGroup[]).map(
+                (group) => {
+                  const groupTemplates = templates.filter(
+                    (t) => t.group === group && t.type !== "full_enrichment",
+                  );
+                  if (groupTemplates.length === 0) return null;
+                  const groupLabel: Record<TemplateGroup, string> = {
+                    foundation: "Foundation · dữ liệu nền",
+                    world: "World · thế giới + visual",
+                    graph_map: "Graph & Map",
+                    events: "Events · sự kiện",
+                    identity: "Identity & Scenes",
+                  };
+                  return (
+                    <div key={group}>
+                      <div className="mb-1 font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
+                        {groupLabel[group]}
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {groupTemplates.map((t) => {
+                          const active = draft.templates?.includes(t.type);
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() => {
+                                const cur = draft.templates ?? [];
+                                update({
+                                  templates: active
+                                    ? cur.filter((x) => x !== t.type)
+                                    : [...cur, t.type],
+                                  presetId: "preset_custom",
+                                });
+                              }}
+                              className={`flex items-start gap-2 rounded-md border p-2 text-left transition ${
+                                active
+                                  ? "border-primary/60 bg-primary/10"
+                                  : "border-border bg-background/40 hover:border-primary/30"
+                              }`}
+                            >
+                              <div
+                                className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded ${
+                                  active ? "bg-primary text-primary-foreground" : "border border-border"
+                                }`}
+                              >
+                                {active && <CheckCircle2 className="size-3" />}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-display text-[12px] font-semibold">
+                                    {TEMPLATE_LABEL[t.type] ?? t.type}
+                                  </span>
+                                  <span className="font-mono text-[9px] text-muted-foreground">
+                                    ({t.type})
+                                  </span>
+                                </div>
+                                <div className="text-[10.5px] leading-snug text-muted-foreground">
+                                  {t.description}
+                                </div>
+                                {t.dependsOn && t.dependsOn.length > 0 && (
+                                  <div className="mt-0.5 font-mono text-[9px] text-accent">
+                                    ↳ phụ thuộc: {t.dependsOn.join(", ")}
+                                  </div>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                },
+              )}
+            </div>
+          </Field>
+
+          {/* ── Execution mode ── */}
+          <Field
+            label="Cách chạy template"
+            hint="Combined-JSON tiết kiệm 60-70% token nhưng cần model mạnh; parallel/sequential ổn định hơn."
+          >
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  {
+                    id: "combined_json",
+                    label: "Combined JSON",
+                    desc: "1 prompt · trả tất cả bucket",
+                    icon: Layers,
+                  },
+                  {
+                    id: "parallel",
+                    label: "Parallel",
+                    desc: "N request song song / chương",
+                    icon: Zap,
+                  },
+                  {
+                    id: "sequential",
+                    label: "Sequential",
+                    desc: "Theo dependency, tuần tự",
+                    icon: Workflow,
+                  },
+                ] as { id: ExecutionMode; label: string; desc: string; icon: typeof Layers }[]
+              ).map((m) => {
+                const active = (draft.executionMode ?? "parallel") === m.id;
+                const Icon = m.icon;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => update({ executionMode: m.id })}
+                    className={`rounded-md border p-2.5 text-left transition ${
+                      active
+                        ? "border-primary bg-primary/10"
+                        : "border-border bg-background/40 hover:border-primary/40"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <Icon className={`size-3.5 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                      <span className="font-display text-[12px] font-semibold">{m.label}</span>
+                    </div>
+                    <div className="mt-0.5 text-[10px] text-muted-foreground">{m.desc}</div>
                   </button>
                 );
               })}
             </div>
           </Field>
+
+          {/* ── Gap-fill round ── */}
+          <Field
+            label="Gap-fill round"
+            hint="Sau lượt extract đầu, chạy thêm 1 vòng riêng cho item có trường thiếu (missingFields > 0)."
+          >
+            <label className="flex items-center gap-2 rounded-md border border-border bg-background/40 p-2.5">
+              <input
+                type="checkbox"
+                checked={draft.gapFill ?? false}
+                onChange={(e) => update({ gapFill: e.target.checked })}
+                className="size-3.5 accent-primary"
+              />
+              <span className="text-[12px]">Bật gap-fill round bù trường thiếu</span>
+              <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+                +1 step · ước lượng +12% token
+              </span>
+            </label>
+          </Field>
+
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Số chương song song" hint="Concurrency">
@@ -2056,7 +2306,9 @@ function FlowStepIcon({ kind }: { kind: FlowStep["kind"] }) {
     select_chapters: Layers,
     preflight: ScanSearch,
     extract: Sparkles,
+    merge_buckets: Layers,
     verify: ShieldCheck,
+    gap_fill: Zap,
     resolve: FileSearch,
     merge: ChevronDown,
     policy: Shield,
