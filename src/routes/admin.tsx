@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
-import { Database, FileUp, Languages, LayoutDashboard, Library, ShieldCheck, Sparkles } from "lucide-react";
+import { Brain, Database, FileUp, Languages, LayoutDashboard, Library, ShieldCheck, Sparkles } from "lucide-react";
 import { adminStore } from "@/stores/adminStore";
 
 export const Route = createFileRoute("/admin")({
@@ -11,6 +11,7 @@ const NAV = [
   { to: "/admin/stories", label: "Truyện & Chương", icon: Library },
   { to: "/admin/upload", label: "Nạp văn bản", icon: FileUp },
   { to: "/admin/translate", label: "Dịch truyện", icon: Languages },
+  { to: "/admin/ai", label: "AI Hub", icon: Brain },
 ];
 
 function AdminLayout() {

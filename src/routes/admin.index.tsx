@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, FileUp, Languages, Library, Plus, ScrollText, Users } from "lucide-react";
+import { BookOpen, Brain, FileUp, Languages, Library, Plus, ScrollText, Users } from "lucide-react";
 import { useAdminStories } from "@/stores/adminStore";
 
 export const Route = createFileRoute("/admin/")({
@@ -30,7 +30,7 @@ function AdminDashboard() {
         <Stat icon={Users} label="Nhân vật khai báo" value={totalCharacters} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Action
           to="/admin/stories"
           icon={Library}
@@ -54,6 +54,12 @@ function AdminDashboard() {
           icon={Languages}
           title="Dịch truyện"
           desc="Workspace dịch AI, glossary, batch nhiều chương."
+        />
+        <Action
+          to="/admin/ai"
+          icon={Brain}
+          title="AI Hub"
+          desc="Luồng AI, model, template, phê duyệt, sinh ảnh."
         />
       </div>
 
@@ -106,7 +112,7 @@ function Action({
   title,
   desc,
 }: {
-  to: "/admin/stories" | "/admin/stories/new" | "/admin/upload" | "/admin/translate";
+  to: "/admin/stories" | "/admin/stories/new" | "/admin/upload" | "/admin/translate" | "/admin/ai";
   icon: typeof Library;
   title: string;
   desc: string;

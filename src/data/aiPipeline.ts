@@ -563,27 +563,58 @@ export type FlowStep = {
   note?: string;
 };
 
+export type ChapterRunStatus = "queued" | "running" | "ok" | "partial" | "failed" | "skipped";
+
+export type ChapterRun = {
+  no: number;
+  title?: string;
+  status: ChapterRunStatus;
+  template?: string;
+  model?: string;
+  startedAt?: string;
+  finishedAt?: string;
+  durationMs?: number;
+  itemCount?: number;
+  tokensIn?: number;
+  tokensOut?: number;
+  costUsd?: number;
+  note?: string;
+};
+
 export type AIFlow = {
   id: string;
   name: string;
-  scope: string; // mô tả phạm vi
+  scope: string;
   status: "đang chạy" | "tạm dừng" | "hoàn tất" | "chờ duyệt" | "thất bại" | "nháp";
   approval: "đã duyệt" | "chờ duyệt" | "bị từ chối";
   createdBy: string;
   createdAt: string;
-  progress: number; // 0..1
+  progress: number;
   chaptersTotal: number;
   chaptersDone: number;
   steps: FlowStep[];
   budgetUsd: number;
   spentUsd: number;
+  /* ─── operational / live ─── */
+  templates: string[];
+  chapterRange?: { from: number; to: number };
+  currentChapter?: number;
+  currentStep?: FlowStepKind;
+  currentModel?: string;
+  currentTemplate?: string;
+  enrichedUpTo?: number;
+  etaSec?: number;
+  throughputPerMin?: number;
+  concurrency?: number;
+  lastError?: string;
+  chapterLog: ChapterRun[];
 };
 
 export const aiFlows: AIFlow[] = [
   {
     id: "flow_201",
     name: "Enrichment chương mới (60 → 70)",
-    scope: "pham-nhan-tu-tien · ch 60-70 · template full_enrichment",
+    scope: "pham-nhan-tu-tien · ch 60-70 · 3 template song song",
     status: "đang chạy",
     approval: "đã duyệt",
     createdBy: "admin@moonlight",
@@ -602,6 +633,28 @@ export const aiFlows: AIFlow[] = [
     ],
     budgetUsd: 2.5,
     spentUsd: 1.42,
+    templates: ["full_enrichment", "cultivation_enrichment", "relationship_enrichment"],
+    chapterRange: { from: 60, to: 70 },
+    currentChapter: 68,
+    currentStep: "verify",
+    currentModel: "google/gemini-2.5-pro",
+    currentTemplate: "full_enrichment",
+    enrichedUpTo: 67,
+    etaSec: 312,
+    throughputPerMin: 0.9,
+    concurrency: 2,
+    chapterLog: [
+      { no: 68, title: "Hàn lão ma", status: "running", template: "full_enrichment", model: "google/gemini-2.5-pro", startedAt: "09:42:11", tokensIn: 8420, tokensOut: 1980 },
+      { no: 67, title: "Đột phá", status: "ok", template: "full_enrichment", model: "google/gemini-3-flash-preview", finishedAt: "09:41:02", durationMs: 18200, itemCount: 24, tokensIn: 8120, tokensOut: 2040, costUsd: 0.012 },
+      { no: 66, title: "Linh khí cuồn cuộn", status: "partial", template: "cultivation_enrichment", model: "google/gemini-3-flash-preview", finishedAt: "09:39:48", durationMs: 17400, itemCount: 9, note: "1 item đẩy review", costUsd: 0.009 },
+      { no: 65, title: "Hoàng Phong Cốc", status: "ok", template: "full_enrichment", model: "google/gemini-3-flash-preview", finishedAt: "09:38:30", durationMs: 16100, itemCount: 21, costUsd: 0.011 },
+      { no: 64, title: "Tỷ thí", status: "ok", template: "relationship_enrichment", model: "google/gemini-3-flash-preview", finishedAt: "09:37:22", durationMs: 12200, itemCount: 7, costUsd: 0.006 },
+      { no: 63, title: "Đêm trăng", status: "ok", template: "full_enrichment", model: "google/gemini-3-flash-preview", finishedAt: "09:36:01", durationMs: 15800, itemCount: 18, costUsd: 0.010 },
+      { no: 62, title: "Bí mật", status: "ok", template: "full_enrichment", model: "google/gemini-3-flash-preview", finishedAt: "09:34:48", durationMs: 14900, itemCount: 16, costUsd: 0.010 },
+      { no: 61, title: "Lên núi", status: "ok", template: "full_enrichment", model: "google/gemini-3-flash-preview", finishedAt: "09:33:30", durationMs: 14200, itemCount: 14, costUsd: 0.009 },
+      { no: 69, title: "—", status: "queued", template: "full_enrichment" },
+      { no: 70, title: "—", status: "queued", template: "full_enrichment" },
+    ],
   },
   {
     id: "flow_202",
@@ -622,6 +675,8 @@ export const aiFlows: AIFlow[] = [
     ],
     budgetUsd: 0.8,
     spentUsd: 0,
+    templates: ["image_portrait", "image_scene"],
+    chapterLog: [],
   },
   {
     id: "flow_203",
@@ -642,6 +697,22 @@ export const aiFlows: AIFlow[] = [
     ],
     budgetUsd: 1.2,
     spentUsd: 0.41,
+    templates: ["location_enrichment"],
+    chapterRange: { from: 1, to: 95 },
+    currentChapter: 52,
+    currentStep: "verify",
+    currentModel: "openai/gpt-5",
+    currentTemplate: "location_enrichment",
+    enrichedUpTo: 51,
+    etaSec: 0,
+    throughputPerMin: 0,
+    concurrency: 1,
+    lastError: "Tạm dừng thủ công bởi admin@moonlight lúc 09:05",
+    chapterLog: [
+      { no: 52, title: "Quảng trường Thái Nam", status: "queued", template: "location_enrichment" },
+      { no: 51, title: "Việt Quốc", status: "ok", template: "location_enrichment", model: "google/gemini-2.5-pro", finishedAt: "22:31:02", durationMs: 21000, itemCount: 5, costUsd: 0.024 },
+      { no: 48, title: "Hoàng Phong Sơn", status: "ok", template: "location_enrichment", model: "google/gemini-2.5-pro", finishedAt: "22:28:40", durationMs: 19500, itemCount: 4, costUsd: 0.021 },
+    ],
   },
   {
     id: "flow_204",
@@ -660,6 +731,13 @@ export const aiFlows: AIFlow[] = [
     ],
     budgetUsd: 0.9,
     spentUsd: 0.74,
+    templates: ["recap_summary"],
+    chapterRange: { from: 1, to: 59 },
+    enrichedUpTo: 59,
+    chapterLog: [
+      { no: 59, status: "ok", finishedAt: "15:02:10", durationMs: 9200, itemCount: 1, costUsd: 0.008 },
+      { no: 58, status: "ok", finishedAt: "15:01:48", durationMs: 9100, itemCount: 1, costUsd: 0.008 },
+    ],
   },
   {
     id: "flow_205",
@@ -678,6 +756,19 @@ export const aiFlows: AIFlow[] = [
     ],
     budgetUsd: 0.5,
     spentUsd: 0.12,
+    templates: ["relationship_enrichment"],
+    chapterRange: { from: 60, to: 180 },
+    currentChapter: 95,
+    currentStep: "verify",
+    currentModel: "openai/gpt-5",
+    enrichedUpTo: 62,
+    lastError: "OpenAI API 429 — rate limit · attempt 3 thất bại lúc 02:48",
+    concurrency: 1,
+    chapterLog: [
+      { no: 95, status: "failed", template: "relationship_enrichment", model: "openai/gpt-5", finishedAt: "02:48:11", note: "HTTP 429 sau 3 lần thử" },
+      { no: 62, status: "ok", template: "relationship_enrichment", model: "openai/gpt-5", finishedAt: "02:31:00", durationMs: 26000, itemCount: 2, costUsd: 0.041 },
+      { no: 61, status: "ok", template: "relationship_enrichment", model: "openai/gpt-5", finishedAt: "02:24:18", durationMs: 24000, itemCount: 1, costUsd: 0.039 },
+    ],
   },
 ];
 
