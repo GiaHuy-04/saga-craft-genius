@@ -753,6 +753,7 @@ function FlowsPanel({
                 <div className="mt-1 text-[10.5px] text-muted-foreground">
                   Tạo bởi {f.createdBy} · {f.createdAt}
                 </div>
+                <div className="mt-2"><FlowAlerts flowId={f.id} /></div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 {bucket === "awaiting_approval" && (
