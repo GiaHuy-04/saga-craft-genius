@@ -69,12 +69,21 @@ function MultiFlowMonitor() {
             điều khiển của truyện.
           </p>
         </div>
-        <button
-          onClick={() => location.reload()}
-          className="shrink-0 rounded-lg border border-border bg-panel/60 px-3 py-2 text-[12px] hover:bg-panel"
-        >
-          <RefreshCw className="mr-1 inline size-3.5" /> Làm mới
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={() => location.reload()}
+            className="rounded-lg border border-border bg-panel/60 px-3 py-2 text-[12px] hover:bg-panel"
+          >
+            <RefreshCw className="mr-1 inline size-3.5" /> Làm mới
+          </button>
+          <Link
+            to="/admin/ai/new"
+            className="rounded-lg bg-primary px-3 py-2 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            <Sparkles className="mr-1 inline size-3.5" />
+            + Tạo luồng AI mới
+          </Link>
+        </div>
       </div>
 
       {/* KPI row */}
