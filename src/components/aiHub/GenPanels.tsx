@@ -335,7 +335,7 @@ export function GenCharacterPanel({
           </Card>
 
           <Card
-            title="Kết quả"
+            title="Thư viện ảnh đã sinh"
             right={
               results.length > 0 && (
                 <span className="font-mono text-[10px] text-muted-foreground">
@@ -346,27 +346,45 @@ export function GenCharacterPanel({
           >
             {results.length === 0 ? (
               <div className="grid h-44 place-items-center text-[11.5px] text-muted-foreground">
-                Chưa có ảnh — bấm "Sinh {variants} ảnh".
+                Chưa có ảnh — bấm "Sinh {variants} ảnh" để bắt đầu.
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {results.map((src, i) => (
-                  <div key={i} className="group relative overflow-hidden rounded-md border border-border bg-background/40">
-                    <img src={src} alt="" className="aspect-[3/4] w-full object-cover" />
-                    <div className="absolute inset-x-0 bottom-0 flex translate-y-full items-center justify-between gap-1 bg-background/90 p-1.5 text-[10px] backdrop-blur transition-transform group-hover:translate-y-0">
-                      <span className="font-mono text-muted-foreground">#{i + 1}</span>
-                      <div className="flex gap-1">
-                        <button className="rounded bg-primary px-1.5 py-0.5 font-semibold text-primary-foreground">
-                          <Check className="size-3" />
-                        </button>
-                        <button className="rounded border border-border px-1.5 py-0.5 text-muted-foreground hover:text-foreground">
-                          <Download className="size-3" />
-                        </button>
+              <>
+                <div className="mb-2 text-[11px] text-muted-foreground">
+                  Chọn ảnh ưng ý để đặt làm ảnh đại diện cho <b className="text-foreground">{character.name}</b>, hoặc lưu vào thư viện để dùng sau.
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {results.map((src, i) => {
+                    const isPrimary = i === 0;
+                    return (
+                      <div key={i} className="group relative overflow-hidden rounded-md border border-border bg-background/40">
+                        <img src={src} alt="" className="aspect-[3/4] w-full object-cover" />
+                        {isPrimary && (
+                          <span className="absolute left-1.5 top-1.5 rounded bg-primary px-1.5 py-0.5 font-mono text-[9px] font-semibold text-primary-foreground">
+                            Ảnh đại diện
+                          </span>
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 flex translate-y-full flex-col gap-1 bg-background/95 p-1.5 text-[10.5px] backdrop-blur transition-transform group-hover:translate-y-0">
+                          <button className="flex items-center justify-center gap-1 rounded bg-primary px-2 py-1 font-semibold text-primary-foreground hover:opacity-90">
+                            <Check className="size-3" /> Đặt làm ảnh đại diện
+                          </button>
+                          <div className="flex gap-1">
+                            <button className="flex-1 rounded border border-border px-1.5 py-1 text-muted-foreground hover:text-foreground" title="Lưu vào thư viện">
+                              <ImageIcon className="mx-auto size-3" />
+                            </button>
+                            <button className="flex-1 rounded border border-border px-1.5 py-1 text-muted-foreground hover:text-foreground" title="Tải về">
+                              <Download className="mx-auto size-3" />
+                            </button>
+                            <button className="flex-1 rounded border border-border px-1.5 py-1 text-muted-foreground hover:text-destructive" title="Xoá">
+                              <X className="mx-auto size-3" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </Card>
         </div>
