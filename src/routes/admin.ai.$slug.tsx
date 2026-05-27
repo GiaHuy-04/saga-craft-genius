@@ -724,8 +724,73 @@ function FlowsPanel({
               })}
             </div>
 
-            {/* Templates running */}
-            {f.templates && f.templates.length > 0 && (
+            {/* Execution mode + gap-fill badges */}
+            {(f.executionMode || f.gapFill) && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                {f.executionMode && (
+                  <span className="rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 font-mono text-accent">
+                    mode: {f.executionMode}
+                  </span>
+                )}
+                {f.gapFill && (
+                  <span className="rounded border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-primary">
+                    gap-fill · round {f.gapFillRound ?? 0}
+                  </span>
+                )}
+                {f.presetId && (
+                  <span className="rounded border border-border bg-background/40 px-1.5 py-0.5 font-mono text-muted-foreground">
+                    preset: {f.presetId.replace("preset_", "")}
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Per-template live progress */}
+            {f.templateProgress && f.templateProgress.length > 0 && (
+              <div className="mt-3 rounded-md border border-border bg-background/40 p-2.5">
+                <div className="mb-1.5 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
+                  <span>Tiến độ {f.templateProgress.length} template</span>
+                  <span>
+                    {f.templateProgress.reduce((s, p) => s + p.done, 0)}/
+                    {f.templateProgress.reduce((s, p) => s + p.total, 0)} chương·bucket
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 md:grid-cols-3">
+                  {f.templateProgress.map((p) => {
+                    const pct = p.total === 0 ? 0 : (p.done / p.total) * 100;
+                    const color =
+                      p.status === "failed"
+                        ? "bg-destructive"
+                        : p.status === "partial"
+                          ? "bg-accent"
+                          : p.status === "ok"
+                            ? "bg-primary/60"
+                            : p.status === "running"
+                              ? "bg-primary"
+                              : "bg-muted-foreground/30";
+                    return (
+                      <div key={p.template}>
+                        <div className="flex items-center justify-between text-[10.5px]">
+                          <span className="truncate font-display">
+                            {TEMPLATE_LABEL[p.template] ?? p.template}
+                          </span>
+                          <span className="font-mono text-[9.5px] text-muted-foreground">
+                            {p.done}/{p.total}
+                            {p.missingFields ? ` · ${p.missingFields} miss` : ""}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 h-1 overflow-hidden rounded-full bg-background">
+                          <div className={`h-full ${color}`} style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Templates compact chips */}
+            {f.templates && f.templates.length > 0 && !f.templateProgress?.length && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
                 <span className="font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
                   Template ({f.templates.length})
@@ -739,7 +804,7 @@ function FlowsPanel({
                         : "border-border bg-background/40 text-muted-foreground"
                     }`}
                   >
-                    {t}
+                    {TEMPLATE_LABEL[t] ?? t}
                   </span>
                 ))}
               </div>
