@@ -1054,6 +1054,97 @@ function FlowBuilder({
             />
           </Field>
 
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Chương từ">
+              <input
+                type="number"
+                value={draft.chapterRange?.from ?? 1}
+                onChange={(e) =>
+                  update({
+                    chapterRange: {
+                      from: Number(e.target.value),
+                      to: draft.chapterRange?.to ?? 1,
+                    },
+                  })
+                }
+                className="w-full rounded-md border border-border bg-background px-3 py-2"
+              />
+            </Field>
+            <Field label="Chương đến">
+              <input
+                type="number"
+                value={draft.chapterRange?.to ?? 1}
+                onChange={(e) =>
+                  update({
+                    chapterRange: {
+                      from: draft.chapterRange?.from ?? 1,
+                      to: Number(e.target.value),
+                    },
+                  })
+                }
+                className="w-full rounded-md border border-border bg-background px-3 py-2"
+              />
+            </Field>
+          </div>
+
+          <Field label="Template chạy" hint="Có thể chọn nhiều template cùng quét một chương">
+            <div className="flex flex-wrap gap-1.5">
+              {templates.map((t) => {
+                const active = draft.templates?.includes(t.type);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      const cur = draft.templates ?? [];
+                      update({
+                        templates: active
+                          ? cur.filter((x) => x !== t.type)
+                          : [...cur, t.type],
+                      });
+                    }}
+                    className={`rounded-full border px-2.5 py-1 text-[10.5px] font-mono ${
+                      active
+                        ? "border-primary bg-primary/15 text-primary"
+                        : "border-border bg-background/40 text-muted-foreground"
+                    }`}
+                  >
+                    {t.type}
+                  </button>
+                );
+              })}
+            </div>
+          </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Số chương song song" hint="Concurrency">
+              <input
+                type="number"
+                min={1}
+                max={8}
+                value={draft.concurrency ?? 1}
+                onChange={(e) => update({ concurrency: Number(e.target.value) })}
+                className="w-full rounded-md border border-border bg-background px-3 py-2"
+              />
+            </Field>
+            <Field label="Model mặc định cho luồng">
+              <select
+                value={draft.currentModel ?? ""}
+                onChange={(e) => update({ currentModel: e.target.value })}
+                className="w-full rounded-md border border-border bg-background px-2.5 py-2 text-[12px]"
+              >
+                <option value="">— dùng model ở từng bước —</option>
+                {aiModels.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label} · {m.provider}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+
+
+
           <Field label="Các bước" hint="Bấm + để thêm. Có thể đổi model riêng cho extract/verify/image.">
             <div className="space-y-2">
               {draft.steps.map((s, i) => (
