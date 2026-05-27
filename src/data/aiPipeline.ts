@@ -563,20 +563,51 @@ export type FlowStep = {
   note?: string;
 };
 
+export type ChapterRunStatus = "queued" | "running" | "ok" | "partial" | "failed" | "skipped";
+
+export type ChapterRun = {
+  no: number;
+  title?: string;
+  status: ChapterRunStatus;
+  template?: string;
+  model?: string;
+  startedAt?: string;
+  finishedAt?: string;
+  durationMs?: number;
+  itemCount?: number;
+  tokensIn?: number;
+  tokensOut?: number;
+  costUsd?: number;
+  note?: string;
+};
+
 export type AIFlow = {
   id: string;
   name: string;
-  scope: string; // mô tả phạm vi
+  scope: string;
   status: "đang chạy" | "tạm dừng" | "hoàn tất" | "chờ duyệt" | "thất bại" | "nháp";
   approval: "đã duyệt" | "chờ duyệt" | "bị từ chối";
   createdBy: string;
   createdAt: string;
-  progress: number; // 0..1
+  progress: number;
   chaptersTotal: number;
   chaptersDone: number;
   steps: FlowStep[];
   budgetUsd: number;
   spentUsd: number;
+  /* ─── operational / live ─── */
+  templates: string[];
+  chapterRange?: { from: number; to: number };
+  currentChapter?: number;
+  currentStep?: FlowStepKind;
+  currentModel?: string;
+  currentTemplate?: string;
+  enrichedUpTo?: number;
+  etaSec?: number;
+  throughputPerMin?: number;
+  concurrency?: number;
+  lastError?: string;
+  chapterLog: ChapterRun[];
 };
 
 export const aiFlows: AIFlow[] = [
