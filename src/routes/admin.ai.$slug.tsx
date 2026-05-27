@@ -1162,7 +1162,7 @@ function FlowBuilder({
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-display text-[12px] font-semibold">
-                                    {labelOfTemplate(t)}
+                                    {TEMPLATE_LABEL[t.type] ?? t.type}
                                   </span>
                                   <span className="font-mono text-[9px] text-muted-foreground">
                                     ({t.type})
