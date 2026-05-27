@@ -182,12 +182,9 @@ function FlowCard({
     bucket === "done" ? PlayCircle : Workflow;
 
   return (
-    <Link
-      to="/admin/ai/$slug"
-      params={{ slug: storySlug ?? "" }}
-      disabled={!storySlug}
-      className={`group block rounded-xl border p-3 transition hover:shadow-md ${tone}`}
-    >
+  const cardClass = `group block rounded-xl border p-3 transition hover:shadow-md ${tone}`;
+  const inner = (
+    <>
       {/* Top row */}
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
