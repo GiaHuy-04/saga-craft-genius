@@ -266,6 +266,7 @@ function AIHub() {
                 onSetStatus={setFlowStatus}
                 onApprove={approveFlow}
                 onCreate={() => setEditingFlow(emptyFlow())}
+                onOpenReview={() => setTab("review")}
               />
             )}
             {tab === "review" && (
