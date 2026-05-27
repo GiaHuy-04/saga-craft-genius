@@ -1,47 +1,64 @@
+# Đưa AI Hub (pipeline) về hẳn trong Admin
+
+Hiểu đúng yêu cầu: hiện tại `AI Hub` đang sống ở route công khai `/story/$slug/ai` (link "AI Hub · Admin" nằm trên thanh nav Atlas mà bất kỳ ai cũng thấy). Trang `/admin/ai` chỉ là một bảng "chọn truyện" rồi điều hướng ngược ra ngoài `/story/$slug/ai`. Đây là chỗ lệch — pipeline/flows/duyệt/sinh ảnh là tác vụ admin, không nên nằm trong layout đọc truyện.
+
 ## Mục tiêu
 
-Xây dựng workflow đầu-cuối cho web đọc truyện thông minh, kết nối 6 màn hình chính bằng routing và một thanh điều hướng dùng chung. Tạm thời dùng mock data (chưa bật Cloud), tập trung vào trải nghiệm và UI để bạn có thể "đi xuyên" toàn bộ luồng ngay.
+1. Toàn bộ AI Hub (pipeline runner, flows, review, gen ảnh, models, templates, runs, token, QA) chỉ truy cập được trong `/admin`.
+2. Bỏ tab "AI Hub · Admin" khỏi thanh nav Atlas công khai và bỏ link điều hướng ra ngoài.
+3. `/admin/ai` trở thành chính trang pipeline, không phải trang chuyển hướng.
 
-## Workflow người dùng
+## Thay đổi cụ thể
+
+### 1. Tách logic AI Hub thành component dùng chung
+
+- Tạo `src/components/aiHub/AIHubWorkspace.tsx`:
+  - Nhận prop `slug: string` (bắt buộc) và render toàn bộ UI hiện đang ở `story.$slug.ai.tsx` (tabs, sidebar, flows panel, review, gen panels, …).
+  - Chuyển toàn bộ logic + sub-components (`FlowsPanel`, `FlowBuilder`, `ReviewPanel`, các panel khác) từ `story.$slug.ai.tsx` sang đây.
+  - Bỏ phần "Quản trị nội dung" trong sidebar (link `/admin/stories`, `/admin/upload`, `/admin/translate`) vì giờ đã nằm sẵn trong khung admin.
+
+### 2. Route admin trở thành nơi chạy pipeline thực sự
+
+- `src/routes/admin.ai.tsx`: giữ vai trò "chọn truyện" khi chưa có slug.
+- Tạo `src/routes/admin.ai.$slug.tsx`:
+  - Lấy slug từ params, render `<AIHubWorkspace slug={slug} />` bên trong layout admin.
+  - Có breadcrumb / nút "Đổi truyện" quay lại `/admin/ai`.
+- Cập nhật `admin.ai.tsx`: card chọn truyện link sang `/admin/ai/$slug` thay vì `/story/$slug/ai`.
+
+### 3. Gỡ AI Hub khỏi vùng công khai
+
+- `src/routes/story.$slug.ai.tsx`: thay bằng route guard mỏng — redirect sang `/admin/ai/$slug` (giữ file để không vỡ link cũ, nhưng không còn UI riêng).
+- `src/components/AppShell.tsx`:
+  - Bỏ entry `{ to: "/story/$slug/ai", label: "AI Hub · Admin", … }` khỏi `atlasNav`.
+  - Bỏ luôn nhánh styling `admin` trong nav vì không còn item admin nào ở đây.
+  - Giữ nguyên nút "Admin" góc phải (đã trỏ `/admin`).
+
+### 4. Dọn dẹp navigation phụ
+
+- `src/routes/admin.index.tsx`: card "AI Hub" trỏ `/admin/ai` (giữ nguyên — vẫn đúng).
+- `src/routes/admin.tsx`: mục NAV "AI Hub" trỏ `/admin/ai` (giữ nguyên).
+- `src/components/aiHub/GenPanels.tsx`: nếu có link nội bộ trỏ `/story/$slug/ai` thì đổi sang `/admin/ai/$slug` (kiểm tra khi triển khai).
+
+## Cấu trúc route sau khi đổi
 
 ```text
-[Thư viện]  →  [Trang truyện]  →  [Trình đọc chương]
-   │                │                  │  ↑
-   │                │                  ▼  │ chọn từ/tên
-   │                │            [AI Hỏi-Đáp Spoiler-safe]
-   │                ▼
-   │          [Hồ sơ nhân vật] ──► [Graph quan hệ] ──► [Bản đồ thế giới]
-   │                                     ▲                   ▲
-   └──────────── chuyển nhanh từ thanh điều hướng ───────────┘
+/admin
+  /admin/ai                → chọn truyện (KPIs + danh sách)
+  /admin/ai/$slug          → AI Hub workspace (pipeline, flows, review, gen…)
+  /admin/stories, /upload, /translate  → không đổi
+/story/$slug/ai            → redirect → /admin/ai/$slug (back-compat)
+/story/$slug/...           → các trang đọc/Atlas, KHÔNG còn tab AI Hub
 ```
 
-## Các trang sẽ xây
+## Ghi chú kỹ thuật
 
-1. `/` **Thư viện (Library)** — danh sách truyện dạng kệ sách, ô tìm kiếm, filter thể loại (Tiên hiệp / Huyền huyễn / Đô thị…), card có cover + tiến độ đọc + nút "Tiếp tục".
-2. `/story/$slug` **Trang truyện** — cover lớn, mô tả, tiến độ, nút "Đọc tiếp / Bắt đầu", tab: Mục lục chương · Nhân vật chính · Địa điểm · AI tóm tắt arc.
-3. `/story/$slug/read/$chapter` **Trình đọc** — bố cục 3 cột: chương bên trái (thu gọn được), nội dung giữa (typography đẹp, font size / theme sáng-tối / chiều rộng), panel phải "AI Companion": tóm tắt chương, nhân vật xuất hiện, địa điểm, từ khoá có thể click để mở nhanh hồ sơ. Khi bôi đen text → popover "Hỏi AI về đoạn này" (spoiler-safe theo chương hiện tại).
-4. `/story/$slug/characters/$id` **Hồ sơ nhân vật** — avatar, cảnh giới hiện tại, timeline tiến triển, kỹ năng/pháp bảo, quan hệ, "AI dự đoán" (xác suất sống sót, cung bậc nhân vật, vai trò).
-5. `/story/$slug/graph` **Graph quan hệ** — đồ thị d3-force-style (SVG): node = nhân vật, cạnh = quan hệ (sư phụ, kẻ thù, đồng môn…), filter theo arc, click node mở hồ sơ.
-6. `/story/$slug/map` **Bản đồ thế giới** — màn hiện có, tích hợp vào workflow (giữ component `WorldMapView`).
-
-Chia sẻ chung:
-- `AppShell` với top nav: Thư viện · Truyện hiện tại · Đọc · Nhân vật · Graph · Bản đồ + nút "AI" mở Command Palette ở mọi nơi.
-- `AICompanionDrawer` (sheet bên phải) toàn cục — ô chat hỏi tự do về truyện đang mở, có chip "spoiler tới chương X".
-
-## Mock data
-
-`src/data/stories.ts`: 1 truyện đầy đủ ("Phàm Nhân Tu Tiên" — Hàn Lập), 8–10 chương mẫu (vài đoạn văn mỗi chương), 6 nhân vật, 8 quan hệ, 7 địa điểm (đã có), 3 arc.
-Cấu trúc dùng chung sau này dễ thay bằng dữ liệu từ Lovable Cloud + AI extractor.
-
-## Kỹ thuật
-
-- Routing TanStack Start, file-based: `src/routes/index.tsx` (library), `src/routes/story.$slug.tsx` (layout với Outlet), `src/routes/story.$slug.index.tsx`, `src/routes/story.$slug.read.$chapter.tsx`, `src/routes/story.$slug.characters.$id.tsx`, `src/routes/story.$slug.graph.tsx`, `src/routes/story.$slug.map.tsx`.
-- Dùng lại design system đã có (Moonlight Archive). Thêm component: `AppShell`, `AICompanion` (drawer + popover), `RelationshipGraph` (SVG force-ish layout tĩnh được tính sẵn), `Reader`, `LibraryCard`, `CharacterCard`.
-- Chưa gọi AI thật — phần "AI" trả lời từ mock map (`src/data/aiResponses.ts`). Sau khi bạn đồng ý bật **Lovable Cloud**, mình sẽ:
-  - Tạo bảng `stories / chapters / characters / locations / relations`
-  - Server function `ai-extract` (Lovable AI Gateway, `google/gemini-3-flash-preview`) tự fill nhân vật/địa điểm/timeline khi paste chương mới
-  - Server function `ai-ask` cho ô chat (spoiler-safe: cắt context ≤ chương đang đọc)
-
-## Sau khi bạn duyệt plan
-
-Mình sẽ build toàn bộ 6 trang + AppShell + mock data trong một lượt. Bước tiếp theo (tuỳ chọn) là bật Lovable Cloud để chạy AI thật và lưu truyện.
+- File `story.$slug.ai.tsx` rất dài (≈2165 dòng). Khi tách, di chuyển toàn bộ sang `AIHubWorkspace.tsx` thay vì copy — tránh trùng lặp. File route cũ chỉ còn:
+  ```tsx
+  export const Route = createFileRoute("/story/$slug/ai")({
+    beforeLoad: ({ params }) => {
+      throw redirect({ to: "/admin/ai/$slug", params: { slug: params.slug } });
+    },
+  });
+  ```
+- `routeTree.gen.ts` tự sinh, không sửa tay; chỉ cần đảm bảo tên file `admin.ai.$slug.tsx` đúng convention.
+- Không thêm/đổi business logic — chỉ là tái cấu trúc vị trí + bỏ entry nav công khai.
