@@ -39,7 +39,7 @@ function AdminAIHub() {
       {/* KPI */}
       <div className="grid grid-cols-4 gap-3">
         <KPI icon={Workflow} label="Đang chạy" value={running.length} tone="primary" />
-        <KPI icon={AlertCircle} label="Chờ phê duyệt khởi động" value={waiting.length} tone="warn" />
+        <KPI icon={AlertCircle} label="Chờ admin duyệt sinh ảnh" value={waiting.length} tone="warn" hint="chỉ flow image_*" />
         <KPI icon={Pause} label="Thất bại / cần xem" value={failed.length} tone="destructive" />
         <KPI
           icon={Coins}
