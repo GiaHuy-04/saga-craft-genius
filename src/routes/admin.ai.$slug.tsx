@@ -257,6 +257,14 @@ function AIHub() {
         {/* Content */}
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-7xl px-6 py-6">
+            {tab === "console" && (
+              <EnrichmentConsole
+                story={story}
+                flows={flows}
+                onSetStatus={setFlowStatus}
+                onJumpToFlow={() => setTab("flows")}
+              />
+            )}
             {tab === "overview" && (
               <OverviewPanel
                 onTab={setTab}
