@@ -977,7 +977,8 @@ function FlowsPanel({
               <ChapterLogTable log={f.chapterLog} />
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
