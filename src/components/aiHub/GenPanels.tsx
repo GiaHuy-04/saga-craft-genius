@@ -176,7 +176,7 @@ export function GenCharacterPanel({
       <PanelTitle
         icon={ImageIcon}
         title="Sinh ảnh nhân vật"
-        subtitle="Chân dung canonical · spoiler-safe · ghép tự động với hồ sơ AI."
+        subtitle="Chân dung nhân vật — không lộ tình tiết tương lai, tự động ghép đặc điểm từ hồ sơ."
       />
 
       <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
