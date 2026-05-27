@@ -27,9 +27,11 @@ import { Route as AdminAiMonitorRouteImport } from './routes/admin.ai.monitor'
 import { Route as AdminAiSlugRouteImport } from './routes/admin.ai.$slug'
 import { Route as StorySlugSectsIndexRouteImport } from './routes/story.$slug.sects.index'
 import { Route as StorySlugCharactersIndexRouteImport } from './routes/story.$slug.characters.index'
+import { Route as AdminAiNewIndexRouteImport } from './routes/admin.ai.new.index'
 import { Route as StorySlugSectsIdRouteImport } from './routes/story.$slug.sects.$id'
 import { Route as StorySlugReadChapterRouteImport } from './routes/story.$slug.read.$chapter'
 import { Route as StorySlugCharactersIdRouteImport } from './routes/story.$slug.characters.$id'
+import { Route as AdminAiNewSlugRouteImport } from './routes/admin.ai.new.$slug'
 
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
@@ -122,6 +124,11 @@ const StorySlugCharactersIndexRoute =
     path: '/characters/',
     getParentRoute: () => StorySlugRoute,
   } as any)
+const AdminAiNewIndexRoute = AdminAiNewIndexRouteImport.update({
+  id: '/ai/new/',
+  path: '/ai/new/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const StorySlugSectsIdRoute = StorySlugSectsIdRouteImport.update({
   id: '/sects/$id',
   path: '/sects/$id',
@@ -136,6 +143,11 @@ const StorySlugCharactersIdRoute = StorySlugCharactersIdRouteImport.update({
   id: '/characters/$id',
   path: '/characters/$id',
   getParentRoute: () => StorySlugRoute,
+} as any)
+const AdminAiNewSlugRoute = AdminAiNewSlugRouteImport.update({
+  id: '/ai/new/$slug',
+  path: '/ai/new/$slug',
+  getParentRoute: () => AdminRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -155,9 +167,11 @@ export interface FileRoutesByFullPath {
   '/admin/ai/': typeof AdminAiIndexRoute
   '/admin/stories/': typeof AdminStoriesIndexRoute
   '/story/$slug/': typeof StorySlugIndexRoute
+  '/admin/ai/new/$slug': typeof AdminAiNewSlugRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
   '/story/$slug/sects/$id': typeof StorySlugSectsIdRoute
+  '/admin/ai/new/': typeof AdminAiNewIndexRoute
   '/story/$slug/characters/': typeof StorySlugCharactersIndexRoute
   '/story/$slug/sects/': typeof StorySlugSectsIndexRoute
 }
@@ -176,9 +190,11 @@ export interface FileRoutesByTo {
   '/admin/ai': typeof AdminAiIndexRoute
   '/admin/stories': typeof AdminStoriesIndexRoute
   '/story/$slug': typeof StorySlugIndexRoute
+  '/admin/ai/new/$slug': typeof AdminAiNewSlugRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
   '/story/$slug/sects/$id': typeof StorySlugSectsIdRoute
+  '/admin/ai/new': typeof AdminAiNewIndexRoute
   '/story/$slug/characters': typeof StorySlugCharactersIndexRoute
   '/story/$slug/sects': typeof StorySlugSectsIndexRoute
 }
@@ -200,9 +216,11 @@ export interface FileRoutesById {
   '/admin/ai/': typeof AdminAiIndexRoute
   '/admin/stories/': typeof AdminStoriesIndexRoute
   '/story/$slug/': typeof StorySlugIndexRoute
+  '/admin/ai/new/$slug': typeof AdminAiNewSlugRoute
   '/story/$slug/characters/$id': typeof StorySlugCharactersIdRoute
   '/story/$slug/read/$chapter': typeof StorySlugReadChapterRoute
   '/story/$slug/sects/$id': typeof StorySlugSectsIdRoute
+  '/admin/ai/new/': typeof AdminAiNewIndexRoute
   '/story/$slug/characters/': typeof StorySlugCharactersIndexRoute
   '/story/$slug/sects/': typeof StorySlugSectsIndexRoute
 }
@@ -225,9 +243,11 @@ export interface FileRouteTypes {
     | '/admin/ai/'
     | '/admin/stories/'
     | '/story/$slug/'
+    | '/admin/ai/new/$slug'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
     | '/story/$slug/sects/$id'
+    | '/admin/ai/new/'
     | '/story/$slug/characters/'
     | '/story/$slug/sects/'
   fileRoutesByTo: FileRoutesByTo
@@ -246,9 +266,11 @@ export interface FileRouteTypes {
     | '/admin/ai'
     | '/admin/stories'
     | '/story/$slug'
+    | '/admin/ai/new/$slug'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
     | '/story/$slug/sects/$id'
+    | '/admin/ai/new'
     | '/story/$slug/characters'
     | '/story/$slug/sects'
   id:
@@ -269,9 +291,11 @@ export interface FileRouteTypes {
     | '/admin/ai/'
     | '/admin/stories/'
     | '/story/$slug/'
+    | '/admin/ai/new/$slug'
     | '/story/$slug/characters/$id'
     | '/story/$slug/read/$chapter'
     | '/story/$slug/sects/$id'
+    | '/admin/ai/new/'
     | '/story/$slug/characters/'
     | '/story/$slug/sects/'
   fileRoutesById: FileRoutesById
@@ -410,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StorySlugCharactersIndexRouteImport
       parentRoute: typeof StorySlugRoute
     }
+    '/admin/ai/new/': {
+      id: '/admin/ai/new/'
+      path: '/ai/new'
+      fullPath: '/admin/ai/new/'
+      preLoaderRoute: typeof AdminAiNewIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/story/$slug/sects/$id': {
       id: '/story/$slug/sects/$id'
       path: '/sects/$id'
@@ -431,6 +462,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StorySlugCharactersIdRouteImport
       parentRoute: typeof StorySlugRoute
     }
+    '/admin/ai/new/$slug': {
+      id: '/admin/ai/new/$slug'
+      path: '/ai/new/$slug'
+      fullPath: '/admin/ai/new/$slug'
+      preLoaderRoute: typeof AdminAiNewSlugRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -444,6 +482,8 @@ interface AdminRouteChildren {
   AdminStoriesNewRoute: typeof AdminStoriesNewRoute
   AdminAiIndexRoute: typeof AdminAiIndexRoute
   AdminStoriesIndexRoute: typeof AdminStoriesIndexRoute
+  AdminAiNewSlugRoute: typeof AdminAiNewSlugRoute
+  AdminAiNewIndexRoute: typeof AdminAiNewIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -456,6 +496,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminStoriesNewRoute: AdminStoriesNewRoute,
   AdminAiIndexRoute: AdminAiIndexRoute,
   AdminStoriesIndexRoute: AdminStoriesIndexRoute,
+  AdminAiNewSlugRoute: AdminAiNewSlugRoute,
+  AdminAiNewIndexRoute: AdminAiNewIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

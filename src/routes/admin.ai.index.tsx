@@ -36,13 +36,22 @@ function AdminAIHub() {
             điều khiển — cấu hình quy trình, chọn model, khởi chạy.
           </p>
         </div>
-        <Link
-          to="/admin/ai/monitor"
-          className="shrink-0 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-[12px] font-medium text-primary hover:bg-primary/20"
-        >
-          <Activity className="mr-1 inline size-3.5" />
-          Bảng giám sát đa luồng
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            to="/admin/ai/monitor"
+            className="rounded-lg border border-border bg-panel/60 px-3 py-2 text-[12px] font-medium hover:bg-panel"
+          >
+            <Activity className="mr-1 inline size-3.5" />
+            Bảng giám sát đa luồng
+          </Link>
+          <Link
+            to="/admin/ai/new"
+            className="rounded-lg bg-primary px-3 py-2 text-[12px] font-semibold text-primary-foreground hover:bg-primary/90"
+          >
+            <Sparkles className="mr-1 inline size-3.5" />
+            + Tạo luồng AI mới
+          </Link>
+        </div>
       </div>
 
       {/* KPI */}
