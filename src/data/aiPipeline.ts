@@ -1001,3 +1001,282 @@ export const budget = {
   forecastUsd: 28.5,
   remainingUsd: 37.26,
 };
+
+/* ─────────────── v3 extensions — AGENTS.md alignment ─────────────── */
+
+/** Mã lý do máy — group cho hàng chờ duyệt + audit log (Luật 5, 10) */
+export type MachineReasonCode =
+  | "identity_split"
+  | "descriptor_name"
+  | "provisional_reveal"
+  | "transient_leak"
+  | "visual_trait_conflict"
+  | "realm_regression"
+  | "status_flip"
+  | "relationship_conflict"
+  | "mutex_warn"
+  | "family_blood_break"
+  | "map_coordinate_conflict"
+  | "canonical_overwrite"
+  | "high_impact_inference"
+  | "ambiguous_canonical_target"
+  | "missing_evidence";
+
+export const MACHINE_REASON_META: Record<MachineReasonCode, { label: string; group: string; vi: string }> = {
+  identity_split:            { label: "Tách danh tính",     group: "Identity",     vi: "1 nhân vật bị nhận nhầm thành 2 (hoặc ngược lại)." },
+  descriptor_name:           { label: "Tên do mô tả",       group: "Identity",     vi: "AI tưởng 'lão đầu áo trắng' là tên riêng." },
+  provisional_reveal:        { label: "Lộ danh tạm",        group: "Identity",     vi: "Nhân vật ẩn vừa được tiết lộ — chờ merge vào canonical." },
+  transient_leak:            { label: "Lẫn transient",      group: "Visual",       vi: "Đặc điểm tạm thời (vết máu, áo rách) bị ghi vào stable trait." },
+  visual_trait_conflict:     { label: "Xung đột hình thể",  group: "Visual",       vi: "Đặc điểm mới mâu thuẫn với canonical đã duyệt." },
+  realm_regression:          { label: "Tu vi tụt",          group: "Realm",        vi: "AI đề xuất giảm cảnh giới — vi phạm Luật 6 (monotonic)." },
+  status_flip:               { label: "Đảo trạng thái",     group: "Realm",        vi: "Sống/chết/mất tích đảo chiều, cần evidence rất mạnh." },
+  relationship_conflict:     { label: "Quan hệ chéo",       group: "Relationship", vi: "Cùng cặp người có 2 quan hệ mâu thuẫn." },
+  mutex_warn:                { label: "Vi phạm loại trừ",   group: "Relationship", vi: "Cha + con cùng người — không hợp lệ." },
+  family_blood_break:        { label: "Vỡ huyết thống",     group: "Relationship", vi: "Đột nhiên thay quan hệ huyết thống đã canonical." },
+  map_coordinate_conflict:   { label: "Toạ độ mâu thuẫn",   group: "Map",          vi: "Toạ độ AI suy luận lệch canonical." },
+  canonical_overwrite:       { label: "Ghi đè canonical",   group: "Canonical",    vi: "Thay đổi sẽ overwrite dữ liệu đã duyệt." },
+  high_impact_inference:     { label: "Suy luận impact cao", group: "Canonical",   vi: "Suy luận sẽ kéo theo nhiều bucket khác cập nhật." },
+  ambiguous_canonical_target:{ label: "Đích mơ hồ",         group: "Identity",     vi: "Không rõ alias này thuộc về ai." },
+  missing_evidence:          { label: "Thiếu bằng chứng",   group: "Canonical",    vi: "Không tìm thấy đoạn nguồn xác nhận." },
+};
+
+/** Luật 10 — AI debug event (append-only audit log) */
+export type AiDebugEventKind = "extraction" | "verifier" | "merger" | "resolver" | "ai_ask" | "image";
+export type AiDebugEventStatus = "success" | "parse_error" | "timeout" | "schema_violation" | "loop_cancelled" | "truncate_retry";
+
+export type AiDebugEvent = {
+  eventId: string;
+  parentEventId?: string;
+  ts: string;
+  kind: AiDebugEventKind;
+  status: AiDebugEventStatus;
+  storyId: string;
+  chapterNo?: number;
+  template?: string;
+  model: string;
+  promptHash: string;
+  promptPreview: string;
+  responseRaw: string;
+  responseParsed?: string;
+  tokensIn: number;
+  tokensOut: number;
+  durationMs: number;
+  costUsd: number;
+  loopKey?: string;
+  machineReasonCodes?: MachineReasonCode[];
+  reviewerScore?: "up" | "down";
+  reviewerTags?: string[];
+  reviewerNote?: string;
+  failReason?: string;
+};
+
+export const aiDebugEvents: AiDebugEvent[] = [
+  {
+    eventId: "ev_9012", ts: "2026-05-12 09:42:11", kind: "extraction", status: "success",
+    storyId: "pham-nhan-tu-tien", chapterNo: 68, template: "full_enrichment",
+    model: "google/gemini-2.5-pro", promptHash: "sha:7f3a…b2", promptPreview: "Trích xuất 14 bucket cho chương 68 …",
+    responseRaw: '{ "characters":[…], "factions":[…], … }', responseParsed: "24 item · 7 bucket có dữ liệu",
+    tokensIn: 8420, tokensOut: 1980, durationMs: 12400, costUsd: 0.034,
+    machineReasonCodes: ["high_impact_inference"],
+  },
+  {
+    eventId: "ev_9013", parentEventId: "ev_9012", ts: "2026-05-12 09:42:28", kind: "verifier", status: "success",
+    storyId: "pham-nhan-tu-tien", chapterNo: 68, template: "full_enrichment",
+    model: "google/gemini-2.5-pro", promptHash: "sha:8c1d…aa", promptPreview: "Verifier pass-2 cho 6 item rủi ro …",
+    responseRaw: '{ "verdicts":[…] }', responseParsed: "5 confirm · 1 review",
+    tokensIn: 4210, tokensOut: 720, durationMs: 8200, costUsd: 0.012,
+  },
+  {
+    eventId: "ev_9014", ts: "2026-05-12 09:42:55", kind: "merger", status: "success",
+    storyId: "pham-nhan-tu-tien", chapterNo: 68, model: "—", promptHash: "—",
+    promptPreview: "Append add-only vào canonical placeholders.",
+    responseRaw: "merged: 18 auto · 5 raw · 1 needs_human", tokensIn: 0, tokensOut: 0, durationMs: 110, costUsd: 0,
+  },
+  {
+    eventId: "ev_8990", ts: "2026-05-12 09:31:02", kind: "extraction", status: "parse_error",
+    storyId: "pham-nhan-tu-tien", chapterNo: 66, template: "full_enrichment",
+    model: "google/gemini-3-flash-preview", promptHash: "sha:11ab…cc",
+    promptPreview: "Trích xuất 14 bucket cho chương 66 …",
+    responseRaw: '{ "characters":[ … ] // unterminated', tokensIn: 8100, tokensOut: 2050, durationMs: 17800, costUsd: 0.011,
+    failReason: "JSON parse: Unexpected end of input ở vị trí 8190 (gần token 'characters')",
+    machineReasonCodes: ["missing_evidence"],
+  },
+  {
+    eventId: "ev_8991", parentEventId: "ev_8990", ts: "2026-05-12 09:31:21", kind: "extraction", status: "truncate_retry",
+    storyId: "pham-nhan-tu-tien", chapterNo: 66, template: "full_enrichment",
+    model: "google/gemini-3-flash-preview", promptHash: "sha:11ab…cd",
+    promptPreview: "Retry với shrink 24k → 16k (truncate ladder bước 2/5)",
+    responseRaw: "(đang chờ kết quả)", tokensIn: 6200, tokensOut: 0, durationMs: 0, costUsd: 0,
+  },
+  {
+    eventId: "ev_8870", ts: "2026-05-12 02:48:11", kind: "verifier", status: "loop_cancelled",
+    storyId: "pham-nhan-tu-tien", chapterNo: 95, template: "relationship_enrichment",
+    model: "openai/gpt-5", promptHash: "sha:abcd…01",
+    promptPreview: "Re-verify romance signal Nam Cung Uyển → Hàn Lập …",
+    responseRaw: "verdict=review (lần 3/3)", tokensIn: 3800, tokensOut: 420, durationMs: 26000, costUsd: 0.041,
+    loopKey: "verifier-reject:romance_signal:nam-cung-uyen→han-lap",
+    failReason: "Verifier reject cùng lý do 3 lần — Loop Detector huỷ tự động (Luật 7).",
+    machineReasonCodes: ["high_impact_inference"],
+  },
+  {
+    eventId: "ev_8801", ts: "2026-05-12 02:31:00", kind: "verifier", status: "success",
+    storyId: "pham-nhan-tu-tien", chapterNo: 62, template: "relationship_enrichment",
+    model: "openai/gpt-5", promptHash: "sha:abcd…02", promptPreview: "Re-verify romance signal …",
+    responseRaw: "verdict=confirm", tokensIn: 3500, tokensOut: 380, durationMs: 24000, costUsd: 0.039,
+  },
+  {
+    eventId: "ev_8650", ts: "2026-05-11 22:31:02", kind: "extraction", status: "success",
+    storyId: "pham-nhan-tu-tien", chapterNo: 51, template: "location_enrichment",
+    model: "google/gemini-2.5-pro", promptHash: "sha:55ef…99",
+    promptPreview: "Suy luận toạ độ cho Việt Quốc …",
+    responseRaw: '{ "mapNodes":[{ "name":"Việt Quốc", "coordinateType":"ai_inferred", "confidence":0.61 }] }',
+    tokensIn: 5102, tokensOut: 720, durationMs: 21000, costUsd: 0.024,
+    machineReasonCodes: ["map_coordinate_conflict"],
+  },
+  {
+    eventId: "ev_8500", ts: "2026-05-11 18:14:00", kind: "ai_ask", status: "success",
+    storyId: "pham-nhan-tu-tien", model: "google/gemini-3-flash-preview",
+    promptHash: "sha:qa01…ff", promptPreview: "Hàn Lập gặp Nam Cung Uyển ở chương nào?",
+    responseRaw: "Chương 178 — gặp tại Hoàng Phong Cốc khi …", tokensIn: 920, tokensOut: 180,
+    durationMs: 3200, costUsd: 0.001, reviewerScore: "up", reviewerTags: ["good_citation"],
+  },
+  {
+    eventId: "ev_8420", ts: "2026-05-11 14:22:18", kind: "image", status: "schema_violation",
+    storyId: "pham-nhan-tu-tien", model: "google/gemini-3-flash-image-preview",
+    promptHash: "sha:img01…", promptPreview: "Portrait Hàn Lập canonical (stable traits)",
+    responseRaw: "policy_block: safety filter (false positive)", tokensIn: 0, tokensOut: 0,
+    durationMs: 4100, costUsd: 0.008, failReason: "Image API trả violation — chưa qua được safety filter.",
+    reviewerScore: "down", reviewerTags: ["hallucination"], reviewerNote: "Cần thử model khác.",
+  },
+];
+
+/** Luật 7 — sự kiện loop detection cho flow */
+export type LoopEvent = {
+  loopKey: string;
+  loopKind: "verifier_reject" | "missing_evidence" | "schema_invalid" | "no_progress" | "ratelimit";
+  level: "warning" | "critical";
+  reason: string;
+  count: number;
+  threshold: number;
+};
+
+/** Luật 15 — truncate recovery state */
+export type TruncateRecovery = {
+  chapter: number;
+  ladder: number[];   // ví dụ [32000, 24000, 16000, 8000, 4000]
+  currentStep: number; // 0-indexed
+  floorHit: boolean;
+};
+
+/** Luật 16 — provisional entity (chưa lộ danh chính thức) */
+export type ProvisionalEntity = {
+  id: string;
+  storyId: string;
+  descriptorTrigger: string;
+  appearance?: string;
+  actions: string[];
+  suspicionTags: string[];
+  firstSeenChapter: number;
+  lastSeenChapter: number;
+  isRevealed: boolean;
+  mergeProposal?: {
+    realEntityId: string;
+    realEntityName: string;
+    claimKind: "true_name" | "disguise" | "impersonation" | "reincarnation";
+    confidence: number;
+    revealedAtChapter: number;
+  };
+};
+
+export const provisionalEntities: ProvisionalEntity[] = [
+  {
+    id: "prov_001", storyId: "pham-nhan-tu-tien",
+    descriptorTrigger: "Hắc bào lão giả",
+    appearance: "áo choàng đen, đeo mặt nạ đồng",
+    actions: ["xuất hiện ở Quảng trường Thái Nam", "ra tay với 3 đệ tử Hoàng Phong Cốc"],
+    suspicionTags: ["disguise", "high_realm"],
+    firstSeenChapter: 92, lastSeenChapter: 95, isRevealed: true,
+    mergeProposal: { realEntityId: "han-lap", realEntityName: "Hàn Lập",
+      claimKind: "disguise", confidence: 0.74, revealedAtChapter: 96 },
+  },
+  {
+    id: "prov_002", storyId: "pham-nhan-tu-tien",
+    descriptorTrigger: "Nữ tử áo lục",
+    appearance: "áo lục, tay cầm phất trần",
+    actions: ["đứng quan sát từ xa ở Hoàng Phong Sơn"],
+    suspicionTags: ["recurring"],
+    firstSeenChapter: 88, lastSeenChapter: 94, isRevealed: false,
+  },
+];
+
+/** Luật 12 — cross-link đề xuất (reincarnation/disguise/post-death body) */
+export type CrossLinkProposal = {
+  id: string;
+  storyId: string;
+  aId: string; aName: string;
+  bId: string; bName: string;
+  kind: "reincarnation" | "disguise" | "impersonation" | "post_death_body";
+  fromChapter: number;
+  toChapter?: number;
+  revealedAtChapter: number;
+  evidenceQuote: string;
+  needsApproval: boolean;
+  confidence: number;
+};
+
+export const crossLinkProposals: CrossLinkProposal[] = [
+  {
+    id: "cl_001", storyId: "pham-nhan-tu-tien",
+    aId: "han-lap", aName: "Hàn Lập",
+    bId: "prov_001", bName: "Hắc bào lão giả",
+    kind: "disguise", fromChapter: 92, toChapter: 95, revealedAtChapter: 96,
+    evidenceQuote: "Hàn Lập tháo mặt nạ đồng xuống, lộ ra khuôn mặt quen thuộc …",
+    needsApproval: true, confidence: 0.74,
+  },
+];
+
+/** Map (gán cứng cho mock) machineReasonCode lên ReviewItem hiện hữu */
+export function reasonOf(item: ReviewItem): MachineReasonCode {
+  switch (item.itemType) {
+    case "faction_membership": return "high_impact_inference";
+    case "alias": return "ambiguous_canonical_target";
+    case "romance_signal": return "relationship_conflict";
+    case "visual_trait": return "visual_trait_conflict";
+    case "map_coord": return "map_coordinate_conflict";
+    case "cultivation_event": return "high_impact_inference";
+    case "relationship_change": return "relationship_conflict";
+    case "canonical_create": return "canonical_overwrite";
+    default: return "high_impact_inference";
+  }
+}
+
+/** Mock: gắn loop event + truncate recovery cho 1 vài flow */
+export const flowLoopEvents: Record<string, LoopEvent[]> = {
+  flow_205: [{
+    loopKey: "verifier-reject:romance_signal:nam-cung-uyen→han-lap",
+    loopKind: "verifier_reject", level: "critical",
+    reason: "Verifier reject cùng lý do 3 lần — đã bị Loop Detector huỷ tự động.",
+    count: 3, threshold: 3,
+  }],
+  flow_201: [{
+    loopKey: "missing-evidence:identity_claims:ch68",
+    loopKind: "missing_evidence", level: "warning",
+    reason: "identity_claims thiếu evidence ở 2 chương liên tiếp.",
+    count: 2, threshold: 3,
+  }],
+};
+
+export const flowTruncateRecovery: Record<string, TruncateRecovery> = {
+  flow_201: { chapter: 66, ladder: [32000, 24000, 16000, 8000, 4000], currentStep: 1, floorHit: false },
+};
+
+/** Tổng số item review nhóm theo reason (cho badge tab) */
+export function groupReviewsByReason(items: ReviewItem[]) {
+  const map = new Map<MachineReasonCode, ReviewItem[]>();
+  for (const it of items) {
+    const r = reasonOf(it);
+    if (!map.has(r)) map.set(r, []);
+    map.get(r)!.push(it);
+  }
+  return map;
+}
