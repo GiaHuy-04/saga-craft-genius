@@ -78,11 +78,6 @@ const TABS = [
   { id: "qa", label: "Hỏi đáp AI", icon: Brain, group: "Tham khảo" },
 ] as const;
 
-const ADMIN_LINKS = [
-  { to: "/admin/stories", label: "Quản lý truyện", icon: Library },
-  { to: "/admin/upload", label: "Nạp chương (txt/folder)", icon: FileUp },
-  { to: "/admin/translate", label: "Dịch chương", icon: Languages },
-] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
