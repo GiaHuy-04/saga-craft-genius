@@ -285,6 +285,15 @@ function FlowCard({
           )}
         </div>
       )}
+    </>
+  );
+
+  if (!storySlug) {
+    return <div className={cardClass + " opacity-70 cursor-not-allowed"}>{inner}</div>;
+  }
+  return (
+    <Link to="/admin/ai/$slug" params={{ slug: storySlug }} className={cardClass}>
+      {inner}
     </Link>
   );
 }
