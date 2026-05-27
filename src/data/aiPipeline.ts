@@ -711,6 +711,13 @@ export type AIFlow = {
   concurrency?: number;
   lastError?: string;
   chapterLog: ChapterRun[];
+  /* ─── execution config ─── */
+  executionMode?: ExecutionMode;
+  gapFill?: boolean;
+  gapFillRound?: number; // số vòng gap-fill đã chạy
+  presetId?: string;
+  /* ─── per-template live progress (key = template.type) ─── */
+  templateProgress?: TemplateProgress[];
 };
 
 export const aiFlows: AIFlow[] = [
