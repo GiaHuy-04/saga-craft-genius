@@ -569,6 +569,43 @@ function TokenDashboard() {
 
 /* ═══════════════════ Flows ═══════════════════ */
 
+function SemanticCard({
+  icon: Icon,
+  tone,
+  title,
+  body,
+  action,
+}: {
+  icon: typeof Activity;
+  tone: "primary" | "accent" | "warn";
+  title: string;
+  body: string;
+  action?: { label: string; onClick: () => void };
+}) {
+  const toneCls =
+    tone === "primary"
+      ? "border-primary/30 bg-primary/5 text-primary"
+      : tone === "accent"
+        ? "border-accent/30 bg-accent/5 text-accent"
+        : "border-destructive/30 bg-destructive/5 text-destructive";
+  return (
+    <div className={`rounded-lg border p-3 ${toneCls}`}>
+      <div className="flex items-center gap-1.5 font-display text-[12px] font-semibold">
+        <Icon className="size-3.5" /> {title}
+      </div>
+      <div className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{body}</div>
+      {action && (
+        <button
+          onClick={action.onClick}
+          className="mt-2 text-[11px] font-semibold underline-offset-2 hover:underline"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
 type FlowsPanelTab = FlowBucket | "all";
 
 const FLOW_TABS: { id: FlowsPanelTab; label: string; hint: string }[] = [
