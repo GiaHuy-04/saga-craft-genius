@@ -685,6 +685,9 @@ function FlowsPanel({
         />
       </div>
 
+      {/* Global loop critical banner (Luật 7) */}
+      <GlobalLoopBanner />
+
       {/* Live operations banner */}
       <LiveOpsBanner flows={flows} />
 
