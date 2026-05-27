@@ -935,6 +935,9 @@ function emptyFlow(): AIFlow {
     ],
     budgetUsd: 1,
     spentUsd: 0,
+    templates: ["full_enrichment"],
+    chapterLog: [],
+    concurrency: 1,
   };
 }
 
