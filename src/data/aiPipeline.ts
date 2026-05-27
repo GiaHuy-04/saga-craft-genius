@@ -714,11 +714,75 @@ export type AIFlow = {
   /* ─── execution config ─── */
   executionMode?: ExecutionMode;
   gapFill?: boolean;
-  gapFillRound?: number; // số vòng gap-fill đã chạy
+  gapFillRound?: number;
   presetId?: string;
-  /* ─── per-template live progress (key = template.type) ─── */
+  /* ─── per-template live progress ─── */
   templateProgress?: TemplateProgress[];
+  /* ─── số item flow này đã đẩy vào hàng đợi phê duyệt người ─── */
+  needsHumanCount?: number;
 };
+
+/* ─────────────── Derived helpers (ngữ nghĩa mới, không đổi schema) ─────────────── */
+
+/** Phân nhóm flow theo cách người dùng hiểu, thay cho "status + approval" mơ hồ. */
+export type FlowBucket =
+  | "running"           // đang xử lý hoặc đang đợi worker
+  | "awaiting_approval" // chờ admin duyệt kế hoạch (tốn $$$, model đắt, ghi đè canonical)
+  | "paused"            // người dùng pause
+  | "failed"            // lỗi không tự phục hồi
+  | "done"              // đã chạy xong
+  | "draft";            // nháp
+
+export function getFlowBucket(f: AIFlow): FlowBucket {
+  if (f.approval === "chờ duyệt") return "awaiting_approval";
+  if (f.status === "đang chạy") return "running";
+  if (f.status === "tạm dừng") return "paused";
+  if (f.status === "thất bại") return "failed";
+  if (f.status === "hoàn tất") return "done";
+  if (f.status === "nháp") return "draft";
+  return "running";
+}
+
+/** Lý do flow phải qua cổng duyệt admin trước khi chạy. null = không cần duyệt. */
+export type ApprovalReason = {
+  code: "expensive_model" | "high_budget" | "canonical_overwrite";
+  label: string;
+  detail: string;
+};
+
+const EXPENSIVE_MODEL_PREFIXES = ["openai/gpt-5", "google/gemini-3-pro-image", "google/gemini-2.5-pro"];
+
+export function getApprovalReason(f: AIFlow): ApprovalReason | null {
+  // Model đắt trong bất kỳ step nào
+  const expensiveStep = f.steps.find((s) =>
+    s.model && EXPENSIVE_MODEL_PREFIXES.some((p) => s.model!.startsWith(p)),
+  );
+  if (expensiveStep) {
+    return {
+      code: "expensive_model",
+      label: "Dùng model đắt",
+      detail: `Bước "${expensiveStep.label}" dùng ${expensiveStep.model} — cần admin duyệt.`,
+    };
+  }
+  // Budget cao
+  if (f.budgetUsd >= 1) {
+    return {
+      code: "high_budget",
+      label: "Ngân sách cao",
+      detail: `Ước tính tốn $${f.budgetUsd.toFixed(2)} — vượt ngưỡng tự chạy $1.00.`,
+    };
+  }
+  // Sinh ảnh ghi vào canonical
+  if (f.templates.some((t) => t.startsWith("image_"))) {
+    return {
+      code: "canonical_overwrite",
+      label: "Ghi đè canonical",
+      detail: "Sinh ảnh nhân vật/cảnh sẽ thay portrait canonical — cần admin xác nhận.",
+    };
+  }
+  return null;
+}
+
 
 export const aiFlows: AIFlow[] = [
   {
@@ -787,6 +851,7 @@ export const aiFlows: AIFlow[] = [
       { no: 69, title: "—", status: "queued", template: "full_enrichment" },
       { no: 70, title: "—", status: "queued", template: "full_enrichment" },
     ],
+    needsHumanCount: 3,
   },
   {
     id: "flow_202",

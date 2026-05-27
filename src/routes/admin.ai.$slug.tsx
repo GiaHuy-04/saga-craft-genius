@@ -54,9 +54,12 @@ import {
   tokenByModel,
   tokenByTemplate,
   budget,
+  getFlowBucket,
+  getApprovalReason,
   type ReviewItem,
   type AIFlow,
   type FlowStep,
+  type FlowBucket,
   type ExecutionMode,
   type TemplateGroup,
   type TemplateMeta,
@@ -120,7 +123,7 @@ function AIHub() {
 
   const pendingCount = reviews.filter((r) => r.status === "pending").length;
   const runningFlows = flows.filter((f) => f.status === "đang chạy").length;
-  const pendingFlows = flows.filter((f) => f.approval === "chờ duyệt").length;
+  const pendingFlows = flows.filter((f) => getFlowBucket(f) === "awaiting_approval").length;
 
   /* ─── handlers ─── */
   const decideReview = (id: string, status: "approved" | "rejected") => {
@@ -263,6 +266,7 @@ function AIHub() {
                 onSetStatus={setFlowStatus}
                 onApprove={approveFlow}
                 onCreate={() => setEditingFlow(emptyFlow())}
+                onOpenReview={() => setTab("review")}
               />
             )}
             {tab === "review" && (
@@ -565,28 +569,89 @@ function TokenDashboard() {
 
 /* ═══════════════════ Flows ═══════════════════ */
 
+function SemanticCard({
+  icon: Icon,
+  tone,
+  title,
+  body,
+  action,
+}: {
+  icon: typeof Activity;
+  tone: "primary" | "accent" | "warn";
+  title: string;
+  body: string;
+  action?: { label: string; onClick: () => void };
+}) {
+  const toneCls =
+    tone === "primary"
+      ? "border-primary/30 bg-primary/5 text-primary"
+      : tone === "accent"
+        ? "border-accent/30 bg-accent/5 text-accent"
+        : "border-destructive/30 bg-destructive/5 text-destructive";
+  return (
+    <div className={`rounded-lg border p-3 ${toneCls}`}>
+      <div className="flex items-center gap-1.5 font-display text-[12px] font-semibold">
+        <Icon className="size-3.5" /> {title}
+      </div>
+      <div className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{body}</div>
+      {action && (
+        <button
+          onClick={action.onClick}
+          className="mt-2 text-[11px] font-semibold underline-offset-2 hover:underline"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+type FlowsPanelTab = FlowBucket | "all";
+
+const FLOW_TABS: { id: FlowsPanelTab; label: string; hint: string }[] = [
+  { id: "running", label: "Đang chạy", hint: "Worker đang xử lý hoặc đang đợi worker." },
+  { id: "awaiting_approval", label: "Chờ admin duyệt", hint: "Flow tốn $$$, dùng model đắt hoặc ghi đè canonical — cần admin OK trước khi chạy." },
+  { id: "paused", label: "Tạm dừng", hint: "Đã pause thủ công, bấm Tiếp tục để chạy lại từ chương đang dở." },
+  { id: "failed", label: "Thất bại", hint: "Lỗi không tự phục hồi, cần xem log và chạy lại." },
+  { id: "done", label: "Hoàn tất", hint: "Đã chạy xong. Item rủi ro (nếu có) đã đẩy vào Hàng đợi phê duyệt item." },
+  { id: "draft", label: "Nháp", hint: "Đang soạn, chưa gửi chạy." },
+  { id: "all", label: "Tất cả", hint: "Mọi flow bất kể trạng thái." },
+];
+
 function FlowsPanel({
   flows,
   onEdit,
   onSetStatus,
   onApprove,
   onCreate,
+  onOpenReview,
 }: {
   flows: AIFlow[];
   onEdit: (f: AIFlow) => void;
   onSetStatus: (id: string, s: AIFlow["status"]) => void;
   onApprove: (id: string, a: AIFlow["approval"]) => void;
   onCreate: () => void;
+  onOpenReview: () => void;
 }) {
-  const [filter, setFilter] = useState<"tất cả" | AIFlow["status"]>("tất cả");
-  const list = flows.filter((f) => filter === "tất cả" || f.status === filter);
+  const [tab, setTab] = useState<FlowsPanelTab>("running");
+
+  const counts = useMemo(() => {
+    const c: Record<FlowsPanelTab, number> = {
+      running: 0, awaiting_approval: 0, paused: 0, failed: 0, done: 0, draft: 0, all: flows.length,
+    };
+    flows.forEach((f) => { c[getFlowBucket(f)]++; });
+    return c;
+  }, [flows]);
+
+  const list = flows.filter((f) => tab === "all" || getFlowBucket(f) === tab);
+  const totalNeedsHuman = flows.reduce((s, f) => s + (f.needsHumanCount ?? 0), 0);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <SectionTitle
-          title="Luồng AI"
-          subtitle="Mỗi luồng = một chuỗi bước có thể duyệt, chạy, tạm dừng, dừng hẳn."
+          title="Luồng AI · Bảng điều phối"
+          subtitle="Trạng thái chạy ≠ phê duyệt flow ≠ phê duyệt từng item. 3 thứ tách bạch."
         />
         <button
           onClick={onCreate}
@@ -596,35 +661,87 @@ function FlowsPanel({
         </button>
       </div>
 
-      {/* Live operations banner — what's running right now across all flows */}
-      <LiveOpsBanner flows={flows} />
-
-
-
-      <div className="flex flex-wrap gap-1.5">
-        {(["tất cả", "đang chạy", "tạm dừng", "chờ duyệt", "hoàn tất", "thất bại", "nháp"] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-[11px] capitalize transition ${
-              filter === f
-                ? "bg-primary text-primary-foreground"
-                : "border border-border text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {f}
-          </button>
-        ))}
+      {/* Cheat sheet: 3 loại "duyệt" khác nhau */}
+      <div className="grid gap-2 md:grid-cols-3">
+        <SemanticCard
+          icon={Activity}
+          tone="primary"
+          title="Trạng thái chạy"
+          body="Flow đang chạy / tạm dừng / lỗi / xong. Điều khiển bằng Pause · Resume · Stop · Retry."
+        />
+        <SemanticCard
+          icon={ShieldCheck}
+          tone="accent"
+          title="Cổng duyệt FLOW (admin)"
+          body="Chỉ bật khi flow tốn $$$, model đắt, hoặc ghi đè canonical. Admin duyệt kế hoạch trước khi flow tốn tiền."
+        />
+        <SemanticCard
+          icon={Shield}
+          tone="warn"
+          title={`Hàng đợi phê duyệt ITEM (${totalNeedsHuman})`}
+          body="Từng mẩu dữ liệu AI không tự quyết được — mâu thuẫn, ambiguous, evidence yếu. Mở tab Phê duyệt để xử lý."
+          action={totalNeedsHuman > 0 ? { label: "Mở hàng đợi →", onClick: onOpenReview } : undefined}
+        />
       </div>
 
+      {/* Live operations banner */}
+      <LiveOpsBanner flows={flows} />
+
+      {/* Tabs theo bucket */}
+      <div className="flex flex-wrap gap-1.5 border-b border-border pb-2">
+        {FLOW_TABS.map((t) => {
+          const active = tab === t.id;
+          const n = counts[t.id];
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              title={t.hint}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] transition ${
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <span>{t.label}</span>
+              <span className={`rounded-full px-1.5 font-mono text-[9.5px] ${active ? "bg-primary-foreground/20" : "bg-background/60"}`}>
+                {n}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {list.length === 0 && (
+        <div className="rounded-lg border border-dashed border-border bg-panel/40 p-6 text-center text-[12px] text-muted-foreground">
+          Không có flow nào trong nhóm "{FLOW_TABS.find((t) => t.id === tab)?.label}".
+        </div>
+      )}
+
       <div className="space-y-3">
-        {list.map((f) => (
-          <div key={f.id} className="rounded-lg border border-border bg-panel/60 p-4">
+        {list.map((f) => {
+          const bucket = getFlowBucket(f);
+          const approvalReason = bucket === "awaiting_approval" ? getApprovalReason(f) : null;
+          return (
+          <div key={f.id} className={`rounded-lg border bg-panel/60 p-4 ${bucket === "awaiting_approval" ? "border-accent/50" : "border-border"}`}>
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <FlowStatusBadge status={f.status} />
-                  <ApprovalBadge approval={f.approval} />
+                  {bucket === "awaiting_approval" && (
+                    <span className="flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] text-accent ring-1 ring-accent/30" title="Flow này cần admin duyệt trước khi chạy">
+                      <ShieldCheck className="size-3" /> chờ admin duyệt flow
+                    </span>
+                  )}
+                  {(f.needsHumanCount ?? 0) > 0 && (
+                    <button
+                      onClick={onOpenReview}
+                      className="flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 text-[10px] text-destructive ring-1 ring-destructive/30 hover:bg-destructive/25"
+                      title="Số item flow này đã đẩy vào Hàng đợi phê duyệt người"
+                    >
+                      <Shield className="size-3" /> {f.needsHumanCount} item cần người
+                    </button>
+                  )}
                   <span className="font-mono text-[10px] text-muted-foreground">{f.id}</span>
                 </div>
                 <div className="mt-1.5 font-display text-base font-semibold">{f.name}</div>
@@ -634,11 +751,12 @@ function FlowsPanel({
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
-                {f.approval === "chờ duyệt" && (
+                {bucket === "awaiting_approval" && (
                   <>
                     <button
                       onClick={() => onApprove(f.id, "đã duyệt")}
                       className="rounded-md bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground"
+                      title="Admin duyệt kế hoạch, flow chuyển sang đang chạy"
                     >
                       <CheckCircle2 className="mr-1 inline size-3.5" /> Duyệt & chạy
                     </button>
@@ -650,7 +768,7 @@ function FlowsPanel({
                     </button>
                   </>
                 )}
-                {f.status === "đang chạy" && (
+                {bucket === "running" && (
                   <button
                     onClick={() => onSetStatus(f.id, "tạm dừng")}
                     className="rounded-md border border-border bg-background/60 px-2.5 py-1.5 text-[11px] font-medium hover:bg-white/5"
@@ -658,7 +776,7 @@ function FlowsPanel({
                     <Pause className="mr-1 inline size-3.5" /> Tạm dừng
                   </button>
                 )}
-                {f.status === "tạm dừng" && (
+                {bucket === "paused" && (
                   <button
                     onClick={() => onSetStatus(f.id, "đang chạy")}
                     className="rounded-md bg-primary/15 px-2.5 py-1.5 text-[11px] font-semibold text-primary"
@@ -666,7 +784,7 @@ function FlowsPanel({
                     <Play className="mr-1 inline size-3.5" /> Tiếp tục
                   </button>
                 )}
-                {f.status === "thất bại" && (
+                {bucket === "failed" && (
                   <button
                     onClick={() => onSetStatus(f.id, "đang chạy")}
                     className="rounded-md bg-accent/15 px-2.5 py-1.5 text-[11px] font-semibold text-accent"
@@ -674,7 +792,7 @@ function FlowsPanel({
                     <RotateCcw className="mr-1 inline size-3.5" /> Chạy lại
                   </button>
                 )}
-                {(f.status === "đang chạy" || f.status === "tạm dừng") && (
+                {(bucket === "running" || bucket === "paused") && (
                   <button
                     onClick={() => onSetStatus(f.id, "hoàn tất")}
                     className="rounded-md border border-border px-2.5 py-1.5 text-[11px] text-muted-foreground hover:text-destructive"
@@ -690,6 +808,17 @@ function FlowsPanel({
                 </button>
               </div>
             </div>
+
+            {/* Lý do cần duyệt (chỉ khi awaiting_approval) */}
+            {approvalReason && (
+              <div className="mt-3 flex items-start gap-2 rounded-md border border-accent/40 bg-accent/10 p-2.5 text-[11px]">
+                <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-accent" />
+                <div>
+                  <div className="font-display font-semibold text-accent">Lý do cần duyệt: {approvalReason.label}</div>
+                  <div className="text-muted-foreground">{approvalReason.detail}</div>
+                </div>
+              </div>
+            )}
 
             {/* Steps */}
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -885,7 +1014,8 @@ function FlowsPanel({
               <ChapterLogTable log={f.chapterLog} />
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
