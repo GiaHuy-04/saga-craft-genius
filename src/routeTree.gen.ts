@@ -15,6 +15,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as StorySlugRouteImport } from './routes/story.$slug'
 import { Route as AdminUploadRouteImport } from './routes/admin.upload'
 import { Route as AdminTranslateRouteImport } from './routes/admin.translate'
+import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as StorySlugIndexRouteImport } from './routes/story.$slug.index'
 import { Route as AdminStoriesIndexRouteImport } from './routes/admin.stories.index'
 import { Route as StorySlugMapRouteImport } from './routes/story.$slug.map'
@@ -56,6 +57,11 @@ const AdminUploadRoute = AdminUploadRouteImport.update({
 const AdminTranslateRoute = AdminTranslateRouteImport.update({
   id: '/translate',
   path: '/translate',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAiRoute = AdminAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
   getParentRoute: () => AdminRoute,
 } as any)
 const StorySlugIndexRoute = StorySlugIndexRouteImport.update({
@@ -123,6 +129,7 @@ const StorySlugCharactersIdRoute = StorySlugCharactersIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/ai': typeof AdminAiRoute
   '/admin/translate': typeof AdminTranslateRoute
   '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/ai': typeof AdminAiRoute
   '/admin/translate': typeof AdminTranslateRoute
   '/admin/upload': typeof AdminUploadRoute
   '/admin': typeof AdminIndexRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/admin/ai': typeof AdminAiRoute
   '/admin/translate': typeof AdminTranslateRoute
   '/admin/upload': typeof AdminUploadRoute
   '/story/$slug': typeof StorySlugRouteWithChildren
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin/ai'
     | '/admin/translate'
     | '/admin/upload'
     | '/story/$slug'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin/ai'
     | '/admin/translate'
     | '/admin/upload'
     | '/admin'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin/ai'
     | '/admin/translate'
     | '/admin/upload'
     | '/story/$slug'
@@ -288,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/translate'
       fullPath: '/admin/translate'
       preLoaderRoute: typeof AdminTranslateRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/ai': {
+      id: '/admin/ai'
+      path: '/ai'
+      fullPath: '/admin/ai'
+      preLoaderRoute: typeof AdminAiRouteImport
       parentRoute: typeof AdminRoute
     }
     '/story/$slug/': {
@@ -378,6 +397,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAiRoute: typeof AdminAiRoute
   AdminTranslateRoute: typeof AdminTranslateRoute
   AdminUploadRoute: typeof AdminUploadRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -387,6 +407,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAiRoute: AdminAiRoute,
   AdminTranslateRoute: AdminTranslateRoute,
   AdminUploadRoute: AdminUploadRoute,
   AdminIndexRoute: AdminIndexRoute,
