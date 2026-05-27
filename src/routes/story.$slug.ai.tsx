@@ -689,23 +689,96 @@ function FlowsPanel({
 
             {/* Steps */}
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {f.steps.map((s, i) => (
-                <div key={i} className="flex items-center gap-1.5">
-                  <div className="flex items-center gap-1.5 rounded-full border border-border bg-background/40 px-2.5 py-1 text-[10.5px]">
-                    <FlowStepIcon kind={s.kind} />
-                    <span>{s.label}</span>
-                    {s.model && (
-                      <span className="ml-1 rounded bg-primary/15 px-1.5 font-mono text-[9px] text-primary">
-                        {modelShort(s.model)}
-                      </span>
+              {f.steps.map((s, i) => {
+                const isCurrent =
+                  f.status === "đang chạy" && f.currentStep === s.kind;
+                return (
+                  <div key={i} className="flex items-center gap-1.5">
+                    <div
+                      className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] ${
+                        isCurrent
+                          ? "border-primary bg-primary/15 text-primary ring-2 ring-primary/30"
+                          : "border-border bg-background/40"
+                      }`}
+                    >
+                      <FlowStepIcon kind={s.kind} />
+                      <span>{s.label}</span>
+                      {isCurrent && (
+                        <span className="ml-1 inline-block size-1.5 animate-pulse rounded-full bg-primary" />
+                      )}
+                      {s.model && (
+                        <span className="ml-1 rounded bg-primary/15 px-1.5 font-mono text-[9px] text-primary">
+                          {modelShort(s.model)}
+                        </span>
+                      )}
+                    </div>
+                    {i < f.steps.length - 1 && (
+                      <ChevronRight className="size-3 text-muted-foreground/60" />
                     )}
                   </div>
-                  {i < f.steps.length - 1 && (
-                    <ChevronRight className="size-3 text-muted-foreground/60" />
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
+
+            {/* Templates running */}
+            {f.templates && f.templates.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                <span className="font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
+                  Template ({f.templates.length})
+                </span>
+                {f.templates.map((t) => (
+                  <span
+                    key={t}
+                    className={`rounded border px-1.5 py-0.5 font-mono ${
+                      t === f.currentTemplate
+                        ? "border-primary/50 bg-primary/10 text-primary"
+                        : "border-border bg-background/40 text-muted-foreground"
+                    }`}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Live operational status */}
+            {f.status === "đang chạy" && f.currentChapter != null && (
+              <div className="mt-3 grid grid-cols-4 gap-2 rounded-md border border-primary/30 bg-primary/5 p-2.5 text-[10.5px]">
+                <LiveStat
+                  label="Đang xử lý"
+                  value={`Ch ${f.currentChapter}`}
+                  sub={f.currentTemplate}
+                  pulse
+                />
+                <LiveStat
+                  label="Model hiện tại"
+                  value={modelShort(f.currentModel || "")}
+                  sub={f.currentStep ? `bước ${f.currentStep}` : ""}
+                />
+                <LiveStat
+                  label="Đã enrich tới"
+                  value={f.enrichedUpTo != null ? `Ch ${f.enrichedUpTo}` : "—"}
+                  sub={f.chapterRange ? `vùng ${f.chapterRange.from}-${f.chapterRange.to}` : ""}
+                />
+                <LiveStat
+                  label="ETA còn lại"
+                  value={f.etaSec != null ? fmtEta(f.etaSec) : "—"}
+                  sub={
+                    f.throughputPerMin != null
+                      ? `${f.throughputPerMin.toFixed(1)} ch/phút · ×${f.concurrency ?? 1}`
+                      : ""
+                  }
+                />
+              </div>
+            )}
+
+            {/* Last error */}
+            {f.lastError && (
+              <div className="mt-2 flex items-start gap-1.5 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-[10.5px] text-destructive">
+                <AlertTriangle className="mt-0.5 size-3 shrink-0" />
+                <span>{f.lastError}</span>
+              </div>
+            )}
 
             {/* Progress + budget */}
             <div className="mt-3 grid grid-cols-2 gap-4 border-t border-border pt-3 text-[11px]">
@@ -737,9 +810,125 @@ function FlowsPanel({
                 </div>
               </div>
             </div>
+
+            {/* Chapter log */}
+            {f.chapterLog && f.chapterLog.length > 0 && (
+              <ChapterLogTable log={f.chapterLog} />
+            )}
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function LiveStat({
+  label,
+  value,
+  sub,
+  pulse,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  pulse?: boolean;
+}) {
+  return (
+    <div>
+      <div className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+        {pulse && <span className="inline-block size-1.5 animate-pulse rounded-full bg-primary" />}
+        {label}
+      </div>
+      <div className="mt-0.5 font-display text-[12.5px] font-semibold text-foreground">{value || "—"}</div>
+      {sub && <div className="font-mono text-[9.5px] text-muted-foreground">{sub}</div>}
+    </div>
+  );
+}
+
+function fmtEta(sec: number) {
+  if (sec <= 0) return "—";
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return m > 0 ? `${m}p ${s}s` : `${s}s`;
+}
+
+const chapterStatusMeta: Record<
+  string,
+  { label: string; cls: string }
+> = {
+  running: { label: "Đang chạy", cls: "bg-primary/15 text-primary" },
+  queued: { label: "Hàng đợi", cls: "bg-muted/40 text-muted-foreground" },
+  ok: { label: "OK", cls: "bg-emerald-500/15 text-emerald-400" },
+  partial: { label: "Một phần", cls: "bg-accent/15 text-accent" },
+  failed: { label: "Lỗi", cls: "bg-destructive/15 text-destructive" },
+  skipped: { label: "Bỏ qua", cls: "bg-muted/40 text-muted-foreground" },
+};
+
+function ChapterLogTable({ log }: { log: import("@/data/aiPipeline").ChapterRun[] }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="mt-3 overflow-hidden rounded-md border border-border bg-background/40">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between px-3 py-2 text-left"
+      >
+        <span className="font-mono text-[9.5px] uppercase tracking-wider text-muted-foreground">
+          Nhật ký chương · {log.length} dòng
+        </span>
+        <ChevronDown
+          className={`size-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <table className="w-full text-[11px]">
+          <thead className="border-y border-border bg-panel/40 text-left font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+            <tr>
+              <th className="px-3 py-1.5">Ch</th>
+              <th className="px-3 py-1.5">Tên</th>
+              <th className="px-3 py-1.5">Template</th>
+              <th className="px-3 py-1.5">Model</th>
+              <th className="px-3 py-1.5">Trạng thái</th>
+              <th className="px-3 py-1.5 text-right">Item</th>
+              <th className="px-3 py-1.5 text-right">T.gian</th>
+              <th className="px-3 py-1.5 text-right">Chi phí</th>
+            </tr>
+          </thead>
+          <tbody>
+            {log.map((c, i) => {
+              const meta = chapterStatusMeta[c.status];
+              return (
+                <tr key={i} className="border-t border-border/60">
+                  <td className="px-3 py-1.5 font-mono">{c.no}</td>
+                  <td className="px-3 py-1.5 truncate max-w-[160px]">{c.title || "—"}</td>
+                  <td className="px-3 py-1.5 font-mono text-[10px] text-muted-foreground">
+                    {c.template || "—"}
+                  </td>
+                  <td className="px-3 py-1.5 font-mono text-[10px] text-muted-foreground">
+                    {c.model ? modelShort(c.model) : "—"}
+                  </td>
+                  <td className="px-3 py-1.5">
+                    <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] ${meta.cls}`}>
+                      {c.status === "running" && (
+                        <span className="inline-block size-1.5 animate-pulse rounded-full bg-current" />
+                      )}
+                      {meta.label}
+                    </span>
+                  </td>
+                  <td className="px-3 py-1.5 text-right font-mono text-muted-foreground">
+                    {c.itemCount ?? "—"}
+                  </td>
+                  <td className="px-3 py-1.5 text-right font-mono text-muted-foreground">
+                    {c.durationMs ? `${(c.durationMs / 1000).toFixed(1)}s` : c.startedAt ? "…" : "—"}
+                  </td>
+                  <td className="px-3 py-1.5 text-right font-mono text-accent">
+                    {c.costUsd != null ? `$${c.costUsd.toFixed(3)}` : "—"}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }
