@@ -85,6 +85,24 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
+const TEMPLATE_LABEL: Record<string, string> = {
+  character: "Nhân vật",
+  faction: "Phe phái",
+  location: "Địa điểm",
+  relationship: "Quan hệ",
+  cultivation: "Tu luyện",
+  map: "Bản đồ",
+  timeline: "Mốc thời gian",
+  visual_traits: "Đặc điểm hình thể",
+  relation_events: "Sự kiện quan hệ",
+  character_attributes: "Thuộc tính nhân vật",
+  location_events: "Sự kiện địa điểm",
+  faction_events: "Sự kiện phe phái",
+  scenes: "Cảnh",
+  identity_claims: "Xác nhận danh tính",
+  full_enrichment: "Combined JSON",
+};
+
 function AIHub() {
   const { slug } = Route.useParams();
   const story = getStory(slug);
