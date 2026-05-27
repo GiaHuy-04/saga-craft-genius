@@ -637,12 +637,27 @@ export type FlowStepKind =
   | "select_chapters"
   | "preflight"
   | "extract"
+  | "merge_buckets"
   | "verify"
+  | "gap_fill"
   | "resolve"
   | "merge"
   | "policy"
   | "image_job"
   | "notify";
+
+export type ExecutionMode = "combined_json" | "parallel" | "sequential";
+
+export type TemplateProgress = {
+  template: string;
+  done: number;
+  total: number;
+  status: "queued" | "running" | "ok" | "partial" | "failed";
+  avgItems?: number;
+  missingFields?: number;
+};
+
+
 
 export type FlowStep = {
   kind: FlowStepKind;
