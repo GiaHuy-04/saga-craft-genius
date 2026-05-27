@@ -597,6 +597,11 @@ function FlowsPanel({
         </button>
       </div>
 
+      {/* Live operations banner — what's running right now across all flows */}
+      <LiveOpsBanner flows={flows} />
+
+
+
       <div className="flex flex-wrap gap-1.5">
         {(["tất cả", "đang chạy", "tạm dừng", "chờ duyệt", "hoàn tất", "thất bại", "nháp"] as const).map((f) => (
           <button
