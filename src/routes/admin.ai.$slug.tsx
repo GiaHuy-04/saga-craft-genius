@@ -123,7 +123,7 @@ function AIHub() {
 
   const pendingCount = reviews.filter((r) => r.status === "pending").length;
   const runningFlows = flows.filter((f) => f.status === "đang chạy").length;
-  const pendingFlows = flows.filter((f) => f.approval === "chờ duyệt").length;
+  const pendingFlows = flows.filter((f) => getFlowBucket(f) === "awaiting_approval").length;
 
   /* ─── handlers ─── */
   const decideReview = (id: string, status: "approved" | "rejected") => {
