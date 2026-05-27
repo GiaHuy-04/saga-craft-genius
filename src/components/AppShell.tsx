@@ -79,12 +79,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   to={it.to}
                   className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all ${
                     active
-                      ? it.admin
-                        ? "bg-destructive text-destructive-foreground"
-                        : "bg-primary text-primary-foreground"
-                      : it.admin
-                        ? "text-destructive hover:bg-destructive/10"
-                        : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
                   }`}
                 >
                   <Icon className="size-3.5" />
