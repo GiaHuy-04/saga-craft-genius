@@ -568,28 +568,52 @@ function TokenDashboard() {
 
 /* ═══════════════════ Flows ═══════════════════ */
 
+type FlowsPanelTab = FlowBucket | "all";
+
+const FLOW_TABS: { id: FlowsPanelTab; label: string; hint: string }[] = [
+  { id: "running", label: "Đang chạy", hint: "Worker đang xử lý hoặc đang đợi worker." },
+  { id: "awaiting_approval", label: "Chờ admin duyệt", hint: "Flow tốn $$$, dùng model đắt hoặc ghi đè canonical — cần admin OK trước khi chạy." },
+  { id: "paused", label: "Tạm dừng", hint: "Đã pause thủ công, bấm Tiếp tục để chạy lại từ chương đang dở." },
+  { id: "failed", label: "Thất bại", hint: "Lỗi không tự phục hồi, cần xem log và chạy lại." },
+  { id: "done", label: "Hoàn tất", hint: "Đã chạy xong. Item rủi ro (nếu có) đã đẩy vào Hàng đợi phê duyệt item." },
+  { id: "draft", label: "Nháp", hint: "Đang soạn, chưa gửi chạy." },
+  { id: "all", label: "Tất cả", hint: "Mọi flow bất kể trạng thái." },
+];
+
 function FlowsPanel({
   flows,
   onEdit,
   onSetStatus,
   onApprove,
   onCreate,
+  onOpenReview,
 }: {
   flows: AIFlow[];
   onEdit: (f: AIFlow) => void;
   onSetStatus: (id: string, s: AIFlow["status"]) => void;
   onApprove: (id: string, a: AIFlow["approval"]) => void;
   onCreate: () => void;
+  onOpenReview: () => void;
 }) {
-  const [filter, setFilter] = useState<"tất cả" | AIFlow["status"]>("tất cả");
-  const list = flows.filter((f) => filter === "tất cả" || f.status === filter);
+  const [tab, setTab] = useState<FlowsPanelTab>("running");
+
+  const counts = useMemo(() => {
+    const c: Record<FlowsPanelTab, number> = {
+      running: 0, awaiting_approval: 0, paused: 0, failed: 0, done: 0, draft: 0, all: flows.length,
+    };
+    flows.forEach((f) => { c[getFlowBucket(f)]++; });
+    return c;
+  }, [flows]);
+
+  const list = flows.filter((f) => tab === "all" || getFlowBucket(f) === tab);
+  const totalNeedsHuman = flows.reduce((s, f) => s + (f.needsHumanCount ?? 0), 0);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <SectionTitle
-          title="Luồng AI"
-          subtitle="Mỗi luồng = một chuỗi bước có thể duyệt, chạy, tạm dừng, dừng hẳn."
+          title="Luồng AI · Bảng điều phối"
+          subtitle="Trạng thái chạy ≠ phê duyệt flow ≠ phê duyệt từng item. 3 thứ tách bạch."
         />
         <button
           onClick={onCreate}
@@ -599,26 +623,62 @@ function FlowsPanel({
         </button>
       </div>
 
-      {/* Live operations banner — what's running right now across all flows */}
+      {/* Cheat sheet: 3 loại "duyệt" khác nhau */}
+      <div className="grid gap-2 md:grid-cols-3">
+        <SemanticCard
+          icon={Activity}
+          tone="primary"
+          title="Trạng thái chạy"
+          body="Flow đang chạy / tạm dừng / lỗi / xong. Điều khiển bằng Pause · Resume · Stop · Retry."
+        />
+        <SemanticCard
+          icon={ShieldCheck}
+          tone="accent"
+          title="Cổng duyệt FLOW (admin)"
+          body="Chỉ bật khi flow tốn $$$, model đắt, hoặc ghi đè canonical. Admin duyệt kế hoạch trước khi flow tốn tiền."
+        />
+        <SemanticCard
+          icon={Shield}
+          tone="warn"
+          title={`Hàng đợi phê duyệt ITEM (${totalNeedsHuman})`}
+          body="Từng mẩu dữ liệu AI không tự quyết được — mâu thuẫn, ambiguous, evidence yếu. Mở tab Phê duyệt để xử lý."
+          action={totalNeedsHuman > 0 ? { label: "Mở hàng đợi →", onClick: onOpenReview } : undefined}
+        />
+      </div>
+
+      {/* Live operations banner */}
       <LiveOpsBanner flows={flows} />
 
-
-
-      <div className="flex flex-wrap gap-1.5">
-        {(["tất cả", "đang chạy", "tạm dừng", "chờ duyệt", "hoàn tất", "thất bại", "nháp"] as const).map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`rounded-full px-3 py-1 text-[11px] capitalize transition ${
-              filter === f
-                ? "bg-primary text-primary-foreground"
-                : "border border-border text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {f}
-          </button>
-        ))}
+      {/* Tabs theo bucket */}
+      <div className="flex flex-wrap gap-1.5 border-b border-border pb-2">
+        {FLOW_TABS.map((t) => {
+          const active = tab === t.id;
+          const n = counts[t.id];
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              title={t.hint}
+              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] transition ${
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <span>{t.label}</span>
+              <span className={`rounded-full px-1.5 font-mono text-[9.5px] ${active ? "bg-primary-foreground/20" : "bg-background/60"}`}>
+                {n}
+              </span>
+            </button>
+          );
+        })}
       </div>
+
+      {list.length === 0 && (
+        <div className="rounded-lg border border-dashed border-border bg-panel/40 p-6 text-center text-[12px] text-muted-foreground">
+          Không có flow nào trong nhóm "{FLOW_TABS.find((t) => t.id === tab)?.label}".
+        </div>
+      )}
 
       <div className="space-y-3">
         {list.map((f) => (
