@@ -98,7 +98,7 @@ function StoryHome() {
                   </div>
                 </Link>
                 <Link
-                  to="/story/$slug/ai"
+                  to="/admin/ai/$slug"
                   params={{ slug }}
                   className="group flex items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-5 py-3 hover:bg-destructive/20"
                 >
