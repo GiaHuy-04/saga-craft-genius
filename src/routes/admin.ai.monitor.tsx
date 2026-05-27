@@ -181,7 +181,6 @@ function FlowCard({
     bucket === "paused" ? Pause :
     bucket === "done" ? PlayCircle : Workflow;
 
-  return (
   const cardClass = `group block rounded-xl border p-3 transition hover:shadow-md ${tone}`;
   const inner = (
     <>
