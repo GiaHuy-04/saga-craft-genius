@@ -25,21 +25,30 @@ function AdminAIHub() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-6 py-8">
       {/* Header */}
-      <div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          AI hub · admin · giám sát đa truyện
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+            AI hub · admin · giám sát đa truyện
+          </div>
+          <h1 className="mt-1 font-display text-2xl font-semibold">Trung tâm AI</h1>
+          <p className="mt-1 text-[12.5px] text-muted-foreground">
+            Theo dõi mọi luồng enrichment đang chạy trên các truyện. Bấm vào truyện để vào bảng
+            điều khiển — cấu hình quy trình, chọn model, khởi chạy.
+          </p>
         </div>
-        <h1 className="mt-1 font-display text-2xl font-semibold">Trung tâm AI</h1>
-        <p className="mt-1 text-[12.5px] text-muted-foreground">
-          Theo dõi mọi luồng enrichment đang chạy trên các truyện. Bấm vào truyện để vào bảng
-          điều khiển — cấu hình quy trình, chọn model, khởi chạy.
-        </p>
+        <Link
+          to="/admin/ai/monitor"
+          className="shrink-0 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-[12px] font-medium text-primary hover:bg-primary/20"
+        >
+          <Activity className="mr-1 inline size-3.5" />
+          Bảng giám sát đa luồng
+        </Link>
       </div>
 
       {/* KPI */}
       <div className="grid grid-cols-4 gap-3">
         <KPI icon={Workflow} label="Đang chạy" value={running.length} tone="primary" />
-        <KPI icon={AlertCircle} label="Chờ phê duyệt khởi động" value={waiting.length} tone="warn" />
+        <KPI icon={AlertCircle} label="Chờ admin duyệt sinh ảnh" value={waiting.length} tone="warn" hint="chỉ flow image_*" />
         <KPI icon={Pause} label="Thất bại / cần xem" value={failed.length} tone="destructive" />
         <KPI
           icon={Coins}

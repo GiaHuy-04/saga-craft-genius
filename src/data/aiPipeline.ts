@@ -724,14 +724,23 @@ export type AIFlow = {
 
 /* ─────────────── Derived helpers (ngữ nghĩa mới, không đổi schema) ─────────────── */
 
-/** Phân nhóm flow theo cách người dùng hiểu, thay cho "status + approval" mơ hồ. */
+/** Phân nhóm flow theo cách người dùng hiểu, thay cho "status + approval" mơ hồ.
+ *  GHI CHÚ NGỮ NGHĨA (rất dễ nhầm — đọc kỹ):
+ *  - "awaiting_approval" CHỈ áp dụng cho flow SINH ẢNH (image_portrait, image_scene).
+ *    Sinh ảnh ghi đè portrait/scene canonical mà độc giả sẽ thấy ngay → admin phải
+ *    duyệt prompt + chốt ảnh đầu ra TRƯỚC khi tốn token model ảnh.
+ *  - Flow TRÍCH XUẤT THÔNG TIN (character/faction/location/relationship/...) KHÔNG
+ *    bao giờ rơi vào bucket này. AI chỉ thu thập sự kiện vào kho dữ liệu — không
+ *    cần con người "duyệt kế hoạch" trước. Item nào AI không đủ tự tin sẽ rơi vào
+ *    "Hàng chờ duyệt · kết quả" (ReviewQueueV2) SAU khi đã có data, không phải
+ *    cổng trước-khi-chạy. */
 export type FlowBucket =
-  | "running"           // đang xử lý hoặc đang đợi worker
-  | "awaiting_approval" // chờ admin duyệt kế hoạch (tốn $$$, model đắt, ghi đè canonical)
-  | "paused"            // người dùng pause
-  | "failed"            // lỗi không tự phục hồi
-  | "done"              // đã chạy xong
-  | "draft";            // nháp
+  | "running"
+  | "awaiting_approval" // chờ admin duyệt SINH ẢNH — không dùng cho extraction
+  | "paused"
+  | "failed"
+  | "done"
+  | "draft";
 
 export function getFlowBucket(f: AIFlow): FlowBucket {
   if (f.approval === "chờ duyệt") return "awaiting_approval";
@@ -743,41 +752,23 @@ export function getFlowBucket(f: AIFlow): FlowBucket {
   return "running";
 }
 
-/** Lý do flow phải qua cổng duyệt admin trước khi chạy. null = không cần duyệt. */
+/** Lý do flow phải qua cổng duyệt admin TRƯỚC KHI CHẠY.
+ *  Chỉ có 1 lý do duy nhất: flow sẽ sinh ảnh canonical. Mọi flow khác (trích xuất
+ *  text, verify, gap-fill, recap) tự chạy — chi phí thì theo dõi qua budget, model
+ *  đắt thì giới hạn bằng policy gate, không chặn bằng admin gate. */
 export type ApprovalReason = {
-  code: "expensive_model" | "high_budget" | "canonical_overwrite";
+  code: "canonical_overwrite";
   label: string;
   detail: string;
 };
 
-const EXPENSIVE_MODEL_PREFIXES = ["openai/gpt-5", "google/gemini-3-pro-image", "google/gemini-2.5-pro"];
-
 export function getApprovalReason(f: AIFlow): ApprovalReason | null {
-  // Model đắt trong bất kỳ step nào
-  const expensiveStep = f.steps.find((s) =>
-    s.model && EXPENSIVE_MODEL_PREFIXES.some((p) => s.model!.startsWith(p)),
-  );
-  if (expensiveStep) {
-    return {
-      code: "expensive_model",
-      label: "Dùng model đắt",
-      detail: `Bước "${expensiveStep.label}" dùng ${expensiveStep.model} — cần admin duyệt.`,
-    };
-  }
-  // Budget cao
-  if (f.budgetUsd >= 1) {
-    return {
-      code: "high_budget",
-      label: "Ngân sách cao",
-      detail: `Ước tính tốn $${f.budgetUsd.toFixed(2)} — vượt ngưỡng tự chạy $1.00.`,
-    };
-  }
-  // Sinh ảnh ghi vào canonical
   if (f.templates.some((t) => t.startsWith("image_"))) {
     return {
       code: "canonical_overwrite",
-      label: "Ghi đè canonical",
-      detail: "Sinh ảnh nhân vật/cảnh sẽ thay portrait canonical — cần admin xác nhận.",
+      label: "Sinh ảnh canonical",
+      detail:
+        "Flow này sẽ tạo/ghi đè ảnh nhân vật hoặc cảnh canonical mà độc giả sẽ thấy ngay. Admin cần duyệt prompt + xác nhận ảnh đầu ra trước khi tốn token model ảnh.",
     };
   }
   return null;
