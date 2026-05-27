@@ -44,6 +44,7 @@ import {
   reviewItems as seedReviewItems,
   aiRuns,
   templates,
+  workflowPresets,
   dispositionBreakdown,
   dailyStats,
   trustScore,
@@ -56,6 +57,9 @@ import {
   type ReviewItem,
   type AIFlow,
   type FlowStep,
+  type ExecutionMode,
+  type TemplateGroup,
+  type TemplateMeta,
 } from "@/data/aiPipeline";
 
 export const Route = createFileRoute("/admin/ai/$slug")({
