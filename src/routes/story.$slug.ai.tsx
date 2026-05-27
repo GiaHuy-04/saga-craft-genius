@@ -938,6 +938,63 @@ function ChapterLogTable({ log }: { log: import("@/data/aiPipeline").ChapterRun[
   );
 }
 
+/* ─── Live operations banner ─── */
+function LiveOpsBanner({ flows }: { flows: AIFlow[] }) {
+  const running = flows.filter((f) => f.status === "đang chạy");
+  const totalChapters = running.reduce((s, f) => s + (f.chaptersTotal || 0), 0);
+  const doneChapters = running.reduce((s, f) => s + (f.chaptersDone || 0), 0);
+  const spent = running.reduce((s, f) => s + f.spentUsd, 0);
+
+  if (running.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-border bg-panel/30 px-4 py-3 text-[11.5px] text-muted-foreground">
+        Không có luồng nào đang chạy. Bấm "Luồng mới" hoặc duyệt luồng đang chờ.
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-primary/30 bg-gradient-to-br from-primary/5 to-accent/5 p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="inline-block size-2 animate-pulse rounded-full bg-primary" />
+          <span className="font-display text-[13px] font-semibold">
+            Đang vận hành · {running.length} luồng · {doneChapters}/{totalChapters} chương
+          </span>
+        </div>
+        <span className="font-mono text-[10px] text-muted-foreground">
+          chi tiêu hiện tại ${spent.toFixed(2)}
+        </span>
+      </div>
+      <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
+        {running.map((f) => (
+          <div
+            key={f.id}
+            className="rounded-md border border-border bg-background/60 p-2.5 text-[11px]"
+          >
+            <div className="truncate font-medium">{f.name}</div>
+            <div className="mt-1 flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+              <span className="rounded bg-primary/15 px-1.5 py-0.5 text-primary">
+                Ch {f.currentChapter ?? "?"}
+              </span>
+              <span>·</span>
+              <span>{f.currentStep ?? "—"}</span>
+              <span>·</span>
+              <span className="truncate">{modelShort(f.currentModel || "")}</span>
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-[10px] text-muted-foreground">
+              <span>enrich tới Ch {f.enrichedUpTo ?? "—"}</span>
+              <span className="font-mono">
+                {f.etaSec != null ? `ETA ${fmtEta(f.etaSec)}` : ""}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ─── Flow builder drawer ─── */
 function FlowBuilder({
   flow,
