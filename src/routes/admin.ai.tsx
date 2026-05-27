@@ -41,7 +41,7 @@ function AdminAIHub() {
             return (
               <Link
                 key={s.slug}
-                to="/story/$slug/ai"
+                to="/admin/ai/$slug"
                 params={{ slug: s.slug }}
                 className="flex items-center gap-3 rounded-lg border border-border bg-panel/60 p-3 transition hover:border-primary/50 hover:bg-panel"
               >
