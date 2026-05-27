@@ -42,6 +42,7 @@ import { AuditLog } from "@/components/aiHub/AuditLog";
 import { ReviewQueueV2 } from "@/components/aiHub/ReviewQueueV2";
 import { FlowAlerts, GlobalLoopBanner } from "@/components/aiHub/FlowAlerts";
 import { PolicyGateDiagram } from "@/components/aiHub/PolicyGateDiagram";
+import { EnrichmentConsole } from "@/components/aiHub/EnrichmentConsole";
 import { getStory } from "@/data/stories";
 import {
   pipelineStages,
@@ -74,16 +75,17 @@ export const Route = createFileRoute("/admin/ai/$slug")({
 });
 
 const TABS = [
-  { id: "overview", label: "Tổng quan", icon: Gauge, group: "Bảng điều khiển" },
-  { id: "tokens", label: "Token & Chi phí", icon: Coins, group: "Bảng điều khiển" },
-  { id: "flows", label: "Luồng AI · vận hành", icon: Workflow, group: "4 trục công việc" },
-  { id: "review", label: "Hàng chờ duyệt · kết quả", icon: ShieldCheck, group: "4 trục công việc" },
-  { id: "audit", label: "Nhật ký AI · debug", icon: FileSearch, group: "4 trục công việc" },
-  { id: "templates", label: "Mẫu & Chính sách", icon: Layers, group: "4 trục công việc" },
+  { id: "console", label: "Bảng điều khiển enrichment", icon: Sparkles, group: "Vận hành chính" },
+  { id: "flows", label: "Luồng AI · chi tiết", icon: Workflow, group: "Vận hành chính" },
+  { id: "review", label: "Hàng chờ duyệt · kết quả", icon: ShieldCheck, group: "Vận hành chính" },
+  { id: "audit", label: "Nhật ký AI · debug", icon: FileSearch, group: "Vận hành chính" },
+  { id: "overview", label: "Tổng quan", icon: Gauge, group: "Bảng số" },
+  { id: "tokens", label: "Token & Chi phí", icon: Coins, group: "Bảng số" },
+  { id: "templates", label: "Mẫu & Chính sách", icon: Layers, group: "Cấu hình" },
+  { id: "models", label: "Mô hình AI", icon: Cpu, group: "Cấu hình" },
   { id: "gen-character", label: "Sinh ảnh nhân vật", icon: ImageIcon, group: "Sinh nội dung" },
   { id: "gen-map", label: "Sinh ảnh bản đồ", icon: MapIcon, group: "Sinh nội dung" },
   { id: "gen-relations", label: "Sinh quan hệ", icon: Network, group: "Sinh nội dung" },
-  { id: "models", label: "Mô hình AI", icon: Cpu, group: "Cấu hình" },
   { id: "pipeline", label: "Sơ đồ pipeline", icon: Activity, group: "Tham khảo" },
   { id: "runs", label: "Lịch sử chạy", icon: Bot, group: "Tham khảo" },
   { id: "visual", label: "Hồ sơ hình ảnh", icon: ImageIcon, group: "Tham khảo" },
@@ -114,7 +116,7 @@ const TEMPLATE_LABEL: Record<string, string> = {
 function AIHub() {
   const { slug } = Route.useParams();
   const story = getStory(slug);
-  const [tab, setTab] = useState<TabId>("overview");
+  const [tab, setTab] = useState<TabId>("console");
   const [maxChapter, setMaxChapter] = useState(story?.progress ?? 60);
   const [selectedReview, setSelectedReview] = useState<ReviewItem | null>(null);
   const [reviews, setReviews] = useState<ReviewItem[]>(seedReviewItems);
