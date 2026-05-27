@@ -552,18 +552,24 @@ export function GenMapPanel({ story, maxChapter }: { story: Story; maxChapter: n
         ) : (
           <div className="overflow-hidden rounded-md border border-border">
             <img src={result} alt="map" className="w-full" />
-            <div className="flex items-center justify-between border-t border-border bg-panel/80 px-3 py-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-panel/80 px-3 py-2">
               <div className="flex flex-wrap gap-1.5">
                 {Object.entries(include).filter(([, v]) => v).map(([k]) => (
                   <span key={k} className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] text-primary">{k}</span>
                 ))}
               </div>
-              <div className="flex gap-1.5">
-                <button className="rounded border border-border px-2 py-1 text-[11px] hover:bg-panel">
+              <div className="flex flex-wrap gap-1.5">
+                <button className="rounded border border-border px-2 py-1 text-[11px] hover:bg-panel" title="Sinh lại với seed mới">
                   <RefreshCw className="mr-1 inline size-3" /> Sinh lại
                 </button>
-                <button className="rounded bg-primary px-2 py-1 text-[11px] font-semibold text-primary-foreground">
-                  <Check className="mr-1 inline size-3" /> Duyệt vào canonical
+                <button className="rounded border border-border px-2 py-1 text-[11px] hover:bg-panel" title="Tải file PNG">
+                  <Download className="mr-1 inline size-3" /> Tải về
+                </button>
+                <button className="rounded border border-border px-2 py-1 text-[11px] hover:bg-panel" title="Lưu vào thư viện ảnh">
+                  <ImageIcon className="mr-1 inline size-3" /> Lưu thư viện
+                </button>
+                <button className="rounded bg-primary px-2 py-1 text-[11px] font-semibold text-primary-foreground" title="Dùng làm bản đồ hiển thị trên trang truyện">
+                  <Check className="mr-1 inline size-3" /> Đặt làm bản đồ chính
                 </button>
               </div>
             </div>
